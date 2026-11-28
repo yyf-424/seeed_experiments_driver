@@ -1,5 +1,10 @@
 # 发布记录
 
+## Frame 本地更新 · 2026-11-28
+
+- Frame 增加独立 RGB、抓取阶段关联、异常状态和 TCP 建议消息。冻结 TCN 已通过合成 ROS 观测接线，GRU 可从同一入口选择。 [接口与复测](../frame/docs/task-interfaces.md#判决接入)
+- 技能记忆提供方支持两种 SQLite 检索、试验评审和长任务分步建议。Frame 通过 `RecommendPlan` 转发分步请求。 [记忆接入](../frame/docs/task-interfaces.md#记忆接入)
+
 ## 未发布 · MoveIt 退出修复
 
 - 为 ROS 2 Humble 的 MoveIt 2.5.10 修正 `move_group` 退出时的插件卸载和规划场景释放顺序。MuJoCo、Mock、Frame 一键启动及挂接模式通过规划执行和 MoveIt 退出回归。RViz 的独立退出段错误继续记录。 [验收记录](validation/target-web.md#moveit-退出验收)

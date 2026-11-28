@@ -1,5 +1,11 @@
 # 上层框架验收
 
+## Frame 任务接口接线
+
+2026-11-28 在隔离 ROS 域复测当前 Frame 构建。模拟提供方通过任务转发和排序回退，真实 SQLite 提供方通过查询、写入评审、重试与长任务推荐。冻结 TCN 通过合成 RGB、标定、TF 和关节反馈接线，缺少关节反馈时返回 `unverified`。现场相机与部署的 LLM 质量仍需分别核对。 [复测命令](../../frame/docs/task-interfaces.md#接线验证)
+
+记忆的单步和整单 ROS CLI 示例也已实跑，使用临时 SQLite 与本地模型替身。 [命令与回执说明](../../frame/docs/task-interfaces.md#调用示例)
+
 本页记录 `B601_experiments` 的隔离 MuJoCo 回归、实机日志复算和各版本的发布复测。原始日志留在执行测试时的本机检出目录，链接指向本地 `.verify/`。安装和使用流程见 [README](../README.md)。
 
 ## MoveIt 退出验收

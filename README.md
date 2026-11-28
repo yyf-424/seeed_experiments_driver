@@ -12,6 +12,10 @@ MoveIt 2 提供标准位置轨迹规划，MuJoCo 提供动力学仿真。
 
 本版提供基座 TCP 平移与原地旋转、标准 MIT 定时轨迹和可配置的稳态任务积分。 [原语](#tcp-原语组合) · [定时轨迹](#mit-定时轨迹) · [任务积分](#mit-稳态任务积分) · [发布验收](validation/target-web.md#v113-发布复测)
 
+## Frame 应用接入
+
+`seeed/frame/` 是独立构建的 ROS 2 工作区，本次接入使用 Frame 主工作区。应用通过 Frame 提交关节目标或轨迹，订阅关节和相机观测，并调用任务记忆、候选排序和判决端点。Memory 管理 SQLite，独立 Harness 提供任务拆解和试验评审。判决提供方默认通过 TCN 和时序数字复核持续评价抓取。 [构建与运行](../frame/README.md) · [任务接口](../frame/docs/task-interfaces.md) · [Harness 启动](../llm_harness/README.md#ros-2-启动)
+
 ## 演示
 
 框架支持电机侧 MIT 重力补偿与变刚度控制。网页可渲染 B601-DM 官方三维模型、连接 MuJoCo 或实机并发送关节目标。
@@ -36,6 +40,8 @@ MoveIt 默认为实机、Mock 和 MuJoCo 加载随包安装的 Seeed B601-DM 碰
 | 跑 mock 位置回路 | `ros2 launch b601_moveit_config demo.launch.py hardware:=mock` |
 | 控制真机 | 现场确认后，在网页连接「实机」或在终端运行 [MIT 重力补偿脚本](#快速启动重力补偿)，按所选入口归中并失能 |
 | 接入程序或策略 | 用 [TargetClient 或原生 ROS 2](#ros-2-接口) 申请整机控制权并发送六轴与夹爪目标 |
+| 查任务经验、提交试验证据或获取分步建议 | 在同一 ROS 域启动 Frame 任务节点、Memory 和 Harness。 [Frame 任务接口](../frame/docs/task-interfaces.md#记忆接入) · [记忆目录与配置](../llm_memory/README.md#当前目录树) |
+| 启动 Frame、规划、记忆、排序与抓取判决 | 从 `seeed/` 根目录运行 `./frame/scripts/start_full.sh`，默认启动 MuJoCo，或用 `mode:=attach` 接入已有会话。 [全栈启动说明](../frame/README.md#一键启动全栈) |
 
 ## 安装与运行前置条件
 
