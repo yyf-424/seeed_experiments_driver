@@ -2,6 +2,19 @@
 
 本页记录 `B601_experiments` 的隔离 MuJoCo 回归、实机日志复算和各版本的发布复测。原始日志留在执行测试时的本机检出目录，链接指向本地 `.verify/`。安装和使用流程见 [README](../README.md)。
 
+## MoveIt 退出验收
+
+2026-11-28 重新构建两个主工作区。MuJoCo 的 `physical` 和 `free` 场景均通过 MoveIt 规划、Frame 轨迹执行、MIT 取消持位和 RGB-D 对齐验证。Mock 同样通过规划和执行。Frame 挂接模式退出后，原有 MoveIt 会话仍可执行轨迹。这些场景的 `move_group` 均正常退出。 [Frame 复测入口](../../frame/README.md#mujoco-复测)
+
+默认一键启动在两组中均完成 12 点 Plan & Execute，RViz 均可连接。真实 Harness、SQLite、Judge、VLA 和 Vision 的组件检查通过。Experiments 自检 34/34、离线安全回归 21/21、组件单测 28/28。本次验收使用仿真和 Mock。
+
+| 退出码 | 禁用 MoveIt 修复 | 启用 MoveIt 修复 |
+| --- | ---: | ---: |
+| `move_group` | `-11` | `0` |
+| `rviz2` | `-11` | `-11` |
+
+Humble MoveIt 2.5.10 提前卸载了默认功能和控制器插件。退出时 ROS 回调组仍需清理这些插件创建的弱引用。兼容库将两个共享库保留到进程结束，并在释放规划场景监视器前清理轨迹执行管理器、规划管线和机器人模型。启动入口只为该版本的 `move_group` 加载兼容库。RViz 的段错误在两组均复现，作为独立已知问题记录。[本机验收日志](../../frame/.verify/moveit-full-acceptance/README.md)
+
 ## v1.1.3 发布复测
 
 发布构建核对了 10 个 ROS 包与 3 个 Python 包均为 `1.1.3`，静态自检 34/34。定版前同一组功能代码通过离线回归 21/21、MuJoCo MIT 轨迹 6/6 和负载反馈专项。MIT 轨迹复测在 MuJoCo 控制器激活后单独挂接 MoveIt，覆盖 Plan & Execute、反馈、取消、撤销和异常容差。 [版本核对](../.verify/v1.1.3/package-versions.log) · [离线回归](../.verify/v1.1.3/preflight-candidate.log) · [MIT 轨迹](../.verify/v1.1.3/mit-trajectory.log)

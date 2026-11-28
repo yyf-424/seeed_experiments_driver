@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from moveit_configs_utils import MoveItConfigsBuilder
@@ -88,6 +88,19 @@ def trajectory_mode(context):
     return "pos_vel" if LaunchConfiguration("hardware").perform(context) == "mock" else "mit_impedance"
 
 
+def move_group_shutdown_environment():
+    # The backport uses the MoveItCpp member layout from this Humble release.
+    manifest = Path(get_package_share_directory("moveit_ros_planning")) / "package.xml"
+    if ET.parse(manifest).findtext("version") != "2.5.10":
+        return {}
+
+    library = (Path(get_package_prefix("b601_moveit_config")) / "lib" / "b601_moveit_config"
+               / "libb601_moveit_humble_shutdown.so")
+    inherited = os.environ.get("LD_PRELOAD")
+    preload = f"{library}:{inherited}" if inherited else str(library)
+    return {"LD_PRELOAD": preload}
+
+
 def launch_moveit(context):
     hardware = LaunchConfiguration("hardware").perform(context)
     use_sim_time = LaunchConfiguration("use_sim_time").perform(context) == "true"
@@ -98,6 +111,7 @@ def launch_moveit(context):
     clock = {"use_sim_time": use_sim_time}
     actions = [
         Node(package="moveit_ros_move_group", executable="move_group", output="screen",
+             additional_env=move_group_shutdown_environment(),
              parameters=[moveit_config.to_dict(), clock, {"allow_trajectory_execution": allow_execution}]),
     ]
     start_mit = LaunchConfiguration("start_mit_trajectory").perform(context) == "true"

@@ -1,5 +1,9 @@
 # 发布记录
 
+## 未发布 · MoveIt 退出修复
+
+- 为 ROS 2 Humble 的 MoveIt 2.5.10 修正 `move_group` 退出时的插件卸载和规划场景释放顺序。MuJoCo、Mock、Frame 一键启动及挂接模式通过规划执行和 MoveIt 退出回归。RViz 的独立退出段错误继续记录。 [验收记录](validation/target-web.md#moveit-退出验收)
+
 ## v1.1.3 · 官方碰撞几何与 MIT 轨迹 · 2026-11-27
 
 - MoveIt 默认使用随包安装的 Seeed B601-DM 碰撞网格。实机标定停放位可规划小幅 TCP 轨迹。两条 TCP 和两条关节轨迹均进入 MIT 并收到反馈，3 条成功返回，内置重力的 TCP 往返在返回点超时。 [发布复测](validation/target-web.md#v113-发布复测)

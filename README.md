@@ -19,6 +19,8 @@ MoveIt 2 提供标准位置轨迹规划，MuJoCo 提供动力学仿真。
 MoveIt 默认为实机、Mock 和 MuJoCo 加载随包安装的 Seeed B601-DM 碰撞网格。TCP 点动和轨迹规划共用这套碰撞几何。 [模型来源](ros2_ws/src/b601_description/assets/b601_dm/README.md)
 常用安全防护包括关节限位、超速、过温与反馈异常监测，以及归中确认后的整机失能。
 
+在 ROS 2 Humble 的 MoveIt 2.5.10 上，B601 启动入口自动加载 `move_group` 的退出修复。MuJoCo 和 Mock 已通过规划、执行和正常退出复测。默认带 RViz 启动时，RViz 的退出段错误作为独立已知问题跟踪。 [验收记录](validation/target-web.md#moveit-退出验收)
+
 ![B601-DM 框架演示](./assets/demo-preview.gif)
 
 ## 选择使用方式
