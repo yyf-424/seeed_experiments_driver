@@ -98,7 +98,7 @@ def tool_rotation(yaw):
 
 
 class GraspSimulation:
-    def __init__(self):
+    def __init__(self, *, feedback_noise_rad=0.0, command_noise_rad=0.0, arm_update_hz=0):
         self.model = make_model()
         self.data = mujoco.MjData(self.model)
         self.kinematics = mujoco.MjData(self.model)
@@ -117,8 +117,15 @@ class GraspSimulation:
         self.fingers = {self.model.geom(f"finger_{side}_link_geom").id for side in ("left", "right")}
         self.kp = np.array([120, 135, 155, 100, 75, 40])
         self.kd = np.array([12, 17, 12, 8, 6, 4])
+        self.feedback_noise_rad = feedback_noise_rad
+        self.command_noise_rad = command_noise_rad
+        self.feedback_error = 0.0
+        self.arm_update_steps = round(1 / (arm_update_hz * self.model.opt.timestep)) if arm_update_hz else 1
+        if self.arm_update_steps < 1 or (arm_update_hz and not math.isclose(
+                self.arm_update_steps * self.model.opt.timestep, 1 / arm_update_hz)):
+            raise ValueError("Arm update period must be a whole number of physics steps")
 
-    def reset(self, scene):
+    def reset(self, scene, *, noise_seed=None):
         mujoco.mj_resetData(self.model, self.data)
         self.data.qpos[self.arm_pos] = scene.arm_start
         self.data.qpos[self.left.qposadr[0]] = OPEN
@@ -129,6 +136,16 @@ class GraspSimulation:
         self.data.qpos[address:address + 7] = (*scene.xy, height, math.cos(half_yaw), 0, 0,
                                                 math.sin(half_yaw))
         mujoco.mj_forward(self.model, self.data)
+        self.physics_steps = 0
+        self.sampled_arm_position = self.data.qpos[self.arm_pos] if self.arm_update_steps > 1 else None
+        if self.feedback_noise_rad or self.command_noise_rad:
+            feedback_seed, command_seed = np.random.SeedSequence(noise_seed).spawn(2)
+            self.feedback_rng = np.random.default_rng(feedback_seed)
+            self.command_rng = np.random.default_rng(command_seed)
+        if self.feedback_noise_rad or self.arm_update_steps > 1:
+            self.feedback_kinematics = mujoco.MjData(self.model)
+        if self.feedback_noise_rad:
+            self.sample_joint_feedback()
         self.command_arm = np.asarray(scene.arm_start)
         self.command_grip = OPEN
         self.hold(0.12)
@@ -137,6 +154,24 @@ class GraspSimulation:
         body = self.data.body(f"object_{kind}")
         matrix = body.xmat.reshape(3, 3)
         return Observation(kind, body.xpos.copy(), math.atan2(matrix[1, 0], matrix[0, 0]))
+
+    def sample_joint_feedback(self):
+        self.feedback_error = self.feedback_rng.normal(0.0, self.feedback_noise_rad, len(ARM))
+
+    def joint_position_feedback(self):
+        arm_position = self.data.qpos[self.arm_pos] if self.sampled_arm_position is None else self.sampled_arm_position
+        if self.feedback_noise_rad:
+            arm_position = arm_position + self.feedback_error
+        return arm_position
+
+    def tcp_position_feedback(self):
+        if not self.feedback_noise_rad and self.arm_update_steps == 1:
+            return self.data.site_xpos[self.site].copy()
+        feedback = self.feedback_kinematics
+        feedback.qpos[:] = self.data.qpos
+        feedback.qpos[self.arm_pos] = self.joint_position_feedback()
+        mujoco.mj_kinematics(self.model, feedback)
+        return feedback.site_xpos[self.site].copy()
 
     def solve(self, xyz, orientation, seed):
         data = self.kinematics
@@ -209,14 +244,25 @@ class GraspSimulation:
 
     def step(self, arm, arm_velocity, grip):
         data = self.data
-        arm_position = data.qpos[self.arm_pos]
+        if self.physics_steps % self.arm_update_steps == 0:
+            if self.command_noise_rad:
+                arm = arm + self.command_rng.normal(0.0, self.command_noise_rad, len(ARM))
+            self.sampled_arm_target = arm
+            self.sampled_velocity_target = arm_velocity
+        arm_position = self.joint_position_feedback()
         velocity = data.qvel[self.arm_vel]
-        data.ctrl[self.arm_motor] = (data.qfrc_bias[self.arm_vel] + self.kp * (arm - arm_position)
-                                     + self.kd * (arm_velocity - velocity))
+        data.ctrl[self.arm_motor] = (data.qfrc_bias[self.arm_vel] + self.kp * (self.sampled_arm_target - arm_position)
+                                     + self.kd * (self.sampled_velocity_target - velocity))
         finger_position = data.qpos[self.left.qposadr[0]]
         finger_velocity = data.qvel[self.left.dofadr[0]]
         data.ctrl[self.gripper_motor] = 550 * (grip - finger_position) - 5 * finger_velocity
         mujoco.mj_step(self.model, data)
+        self.physics_steps += 1
+        if self.physics_steps % self.arm_update_steps == 0:
+            if self.arm_update_steps > 1:
+                self.sampled_arm_position = data.qpos[self.arm_pos]
+            if self.feedback_noise_rad:
+                self.sample_joint_feedback()
 
     def move(self, arm, grip, duration):
         previous_arm = self.command_arm

@@ -12,13 +12,15 @@
 
 ## 运行
 
-在 `B601_experiments/worktrees/llm-memory-grasp` 中执行。使用本机 Python 的 `mujoco`、`numpy` 和 `scipy`，并通过 `PYTHONPATH` 加载同级技能库。
+在 `B601_experiments/` 或其 `worktrees/llm-memory-grasp/` 工作树中执行。使用本机 Python 的 `mujoco`、`numpy` 和 `scipy`，并通过 `PYTHONPATH` 加载同级技能库。
 
 ```bash
 PYTHONPATH=/home/dave/seeed/llm_memory python3 scripts/llm_memory_grasp.py
 ```
 
 默认输出到 `.verify/llm-memory-grasp/<运行时间>/`。也可用 `--output` 指定新的目录。目录内的 `skills.sqlite3` 保存示教证据，`results.json` 保留每次规划计时和物理执行回读。
+
+默认每个物理步更新手臂命令和反馈，噪声为零。Judge 等离线调用方可通过 `GraspSimulation(feedback_noise_rad=..., command_noise_rad=..., arm_update_hz=...)` 配置关节反馈噪声、位置命令噪声和采样频率。使用 `reset(scene, noise_seed=...)` 复现噪声序列，通过 `tcp_position_feedback()` 读取由采样后的关节位置计算得到的 TCP 位置。
 
 ```bash
 PYTHONPATH=/home/dave/seeed/llm_memory python3 -m llm_memory \
@@ -44,3 +46,5 @@ SQLite 查询及配方加载的 P50/P95 为 0.145/0.167 ms。复用相对枚举�
 - 空库查询回退到姿态搜索并完成抓取。移到工作空间外的物体有历史技能匹配，但未生成可执行计划。
 
 物体位姿从 MuJoCo 读取。机器人以试验脚本内的关节参考和力矩控制驱动物理模型。验收依据自由物体与双指的接触和高度，夹爪从动指通过等式约束联动。此次测量覆盖本地技能检索与规划，云端 LLM、相机识别和 ROS 2 运行时延迟另行测量。
+
+2026-11-30 复测使用 `--repeats 1`，三个模式均通过 9/9 场景。另检查默认 TCP 回读及 200 Hz 下的噪声采样，同一种子复现关节反馈、命令和 TCP 回读。
