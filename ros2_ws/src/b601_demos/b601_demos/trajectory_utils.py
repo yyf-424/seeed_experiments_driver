@@ -49,19 +49,27 @@ def recenter_position_bounds(home, tolerances, bounds):
                  for target, tolerance, (low, high) in zip(home, tolerances, bounds))
 
 
+def mit_recenter_feedback_limits(project):
+    arm = project["robot"]["arm_joints"]
+    allowance = float(project["recenter"].get("mit", {}).get("joint2_feedback_upper_allowance_rad", 0.0))
+    if not math.isfinite(allowance) or allowance < 0.0:
+        raise ValueError("J2 归中回读正向余量必须是有限非负值")
+    return tuple((project["joints"][name]["min_pos"],
+                  project["joints"][name]["max_pos"] + (allowance if name == "joint2" else 0.0))
+                 for name in arm)
+
+
 def mit_recenter_bounds(project):
     arm = project["robot"]["arm_joints"]
     home = (project["recenter"]["joints"][name] for name in arm)
-    limits = ((project["joints"][name]["min_pos"], project["joints"][name]["max_pos"])
-              for name in arm)
-    return recenter_position_bounds(home, mit_recenter_tolerances(project), limits)
+    return recenter_position_bounds(home, mit_recenter_tolerances(project), mit_recenter_feedback_limits(project))
 
 
 def at_recenter(positions, *, mit=False):
-    """检查六轴反馈是否同时满足停放位容差和关节限位。"""
-    tolerances = mit_recenter_tolerances(_PROJECT) if mit else (RECENTER_TOLERANCE,) * len(ARM_JOINTS)
-    bounds = recenter_position_bounds(
-        RECENTER_POSITIONS, tolerances, ((JOINT_LOWER[name], JOINT_UPPER[name]) for name in ARM_JOINTS)
+    """检查六轴反馈是否在对应控制模式的实测归中范围内。"""
+    bounds = mit_recenter_bounds(_PROJECT) if mit else recenter_position_bounds(
+        RECENTER_POSITIONS, (RECENTER_TOLERANCE,) * len(ARM_JOINTS),
+        ((JOINT_LOWER[name], JOINT_UPPER[name]) for name in ARM_JOINTS),
     )
     return len(positions) == len(bounds) and all(
         low <= actual <= high for actual, (low, high) in zip(positions, bounds))

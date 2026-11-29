@@ -162,7 +162,7 @@ rm "$model"
 
 位置回路使用 `./scripts/dm_park.sh` 核对归中并失能，`--keep-enabled` 用于只归中核对。
 正常停机在实测归中通过后依次停用活动控制器、确认硬件进入 `inactive`、退出 `controller_manager`，最后回读电机状态。
-位置回路和关节端 MIT 都使用 `recenter.joints` 的校准停放位。MIT 归中使用逐轴容差与整机关节限位的交集。J2 的实际归中范围为 −0.02 至 0 rad，J3 容差为 ±0.03 rad，J4 为 ±0.02 rad，J1、J5 和 J6 为 ±0.01 rad。
+位置回路和关节端 MIT 都使用 `recenter.joints` 的校准停放位。MIT 归中时 J2 实测允许 −0.020 至 +0.001 rad，来自逐轴容差和 `recenter.mit.joint2_feedback_upper_allowance_rad`。J4 上抬时，J2 在这段正向回读余量内按 0 rad 下发保持目标。J3 容差为 ±0.03 rad，J4 为 ±0.02 rad，J1、J5 和 J6 为 ±0.01 rad。
 
 ### 电机侧 MIT 归中
 
@@ -778,6 +778,8 @@ Web、SDK、手动 CLI 和归中共用重力来源选择。默认使用内部重
 ```
 
 网页先进入预览。连接「实机」后，默认使用 Seeed 官方碰撞网格、MIT 高刚度、外部高斯重力和夹爪负载辨识。切换到 MuJoCo 时，选择「开启重力与碰撞」以启用重力补偿。 [本地控制台](http://127.0.0.1:8765/)
+
+实机需开启软硬刚度切换时，用 `./scripts/start_target_web_external.sh mit_stiffness_switching:=true`。结束时先执行「一键归中」，核对实测到位后再点 Disable。 [双 API 实机复测](validation/target-web.md#j2-正向回读边界)
 
 脚本默认使用本地 ROS 域 `226`，预设 `GaussianFeedforward.load` 和新版夹爪负载 API。分开存放两个辨识项目时，可通过 `B601_GRAVITY_ROOT` 和 `B601_LOAD_ROOT` 指定路径。可传 `port:=8766` 改用其他端口。
 

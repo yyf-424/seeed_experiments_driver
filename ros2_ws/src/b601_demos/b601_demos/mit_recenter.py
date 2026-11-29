@@ -16,7 +16,7 @@ from std_srvs.srv import Trigger
 
 from b601_description.project_config import load_project_config
 from b601_demos.target_client import TargetClient
-from b601_demos.trajectory_utils import RECENTER_COMPLETED, mit_recenter_bounds
+from b601_demos.trajectory_utils import RECENTER_COMPLETED, mit_recenter_bounds, mit_recenter_feedback_limits
 
 
 RECENTER_SERVICE = "/b601_mit_recenter/recenter"
@@ -36,11 +36,13 @@ class MitRecenter(Node):
         self.joints = robot["arm_joints"]
         self.gripper = robot["gripper_joint"]
         self.mimic = robot["mimic_joint"]
+        self.j2 = self.joints.index("joint2")
         self.j4 = self.joints.index("joint4")
         self.other_axes = tuple(i for i in range(len(self.joints)) if i != self.j4)
         self.home = tuple(park["joints"][name] for name in self.joints)
         self.bounds = [(project["joints"][name]["min_pos"], project["joints"][name]["max_pos"])
                        for name in self.joints]
+        self.j2_feedback_upper = mit_recenter_feedback_limits(project)[self.j2][1]
         self.lift_tracking_tolerance = mit_park["joint4_lift_tracking_tolerance_rad"]
         self.home_bounds = mit_recenter_bounds(project)
         self.clearance = mit_park["joint4_clearance_rad"]
@@ -262,6 +264,9 @@ class MitRecenter(Node):
         ranges = range(len(self.joints))
         lifted = list(start)
         if start[self.j4] > self.clearance:
+            j2_limit = self.bounds[self.j2][1]
+            if j2_limit < lifted[self.j2] <= self.j2_feedback_upper:
+                lifted[self.j2] = j2_limit
             required = min(self.clearance, start[self.j4] - self.minimum_lift)
             lifted[self.j4] = self.bounded(self.j4, required - self.lift_tracking_tolerance)
             lifted = self.move(

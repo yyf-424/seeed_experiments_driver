@@ -340,7 +340,7 @@ MoveIt 在组合结束并保存结果后复现已知的 `move_group` 退出段�
 ### 复跑与边界
 
 - 并行启动的首轮物理场景归中有一次报告 MIT 目标转发端点未就绪，隔离复跑的两个起始姿态均通过。首轮浏览器自动手势等待超时，之后两轮实际指针拖动通过。
-- J2 处在 MuJoCo 软限位时，测得约 `+0.001 rad` 的超调会触发原归中逻辑的目标校验。页面会显示失败阶段「J4 上抬」，同一阶段保持的 J2 目标触发越界。碰撞模型和归中限位各自由原入口处理。
+- 该版本在 J2 处在 MuJoCo 软限位时，约 `+0.001 rad` 的超调会触发原归中逻辑的目标校验。页面显示失败阶段「J4 上抬」，同一阶段保持的 J2 目标触发越界。 [现行 J2 边界复测](#j2-正向回读边界)
 
 夹爪两指在常规档和低刚度档的实测超速急停阈值为 `0.25 m/s`，警告线为 `0.20 m/s`。常规档超过阈值触发，低刚度档达到阈值即触发。隔离 MuJoCo 的安全节点已回读两档新值。夹爪命令速度上限为 `0.05 m/s`。
 
@@ -452,6 +452,14 @@ B601_TEST_ROS_DOMAIN_ID=216 python3 scripts/test_target_arbitration.py --tcp-pri
 [逐段结果](../.verify/non-web-mit-20261127/results.json) · [内置轨迹](../.verify/non-web-mit-20261127/internal-trajectories.log) · [外部轨迹](../.verify/non-web-mit-20261127/external-trajectories.log) · [仲裁](../.verify/non-web-mit-20261127/arbiter-final.log) · [CLI 竞争复测](../.verify/non-web-mit-20261127/cli-guard.log) · [复测脚本](../.verify/non-web-mit-20261127/matrix.py)
 
 ## 外部 API 一键启动与日志复测
+
+### J2 正向回读边界
+
+2026-11-30 在启用软硬刚度切换、外部高斯重力和外部夹爪负载估计的 physical MuJoCo 中挂接全量 Frame。执行 6 点 MoveIt 轨迹后，归中起点实测 J2 为 +0.00025172 rad、J4 为 +0.26934 rad。J4 上抬阶段发送的 J2 保持目标为 0 rad，随后完成其余轴归中和 J4 回落。停车时 J2 实测 +0.00023684 rad，满足 +0.001 rad 的回读余量，Web 确认到位后失能，`move_group` 正常退出。 [回读与结果](../.verify/j2-web/result.json) · [全栈日志](../.verify/j2-web/replay.log)
+
+构建并加载当前工作区后，运行 `python3 scripts/test_mit_recenter.py` 可重放上次拒绝时的六轴反馈，并检查 +0.001 rad 和 +0.0011 rad 的边界。常规 physical 回归从 J4 在上抬阈值两侧的两个起始姿态执行归中，两个回合均确认失能门控。 [常规回归](../.verify/j2-physical-regression.log)
+
+同日操作者使用 `./scripts/start_target_web_external.sh mit_stiffness_switching:=true` 完成实机复测。Web 记录了 613 帧 J2–J5 同时采用外部高斯重力的控制器回读。夹爪估计发布了 `no_contact` 和 `estimated` 状态。归中返回「六轴已归中」，失能前 J2 回读 −0.01240 rad，后端确认失能后正常退出并回到预览。实机记录覆盖双 API 接线、回读、归中及失能。归中正向边界证据来自上述 MuJoCo 回合。 [实机会话摘要](../.verify/j2-web/real-session-summary.json)
 
 从实验工作区根目录用空闲 ROS 域和 HTTP 端口启动。
 
