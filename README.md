@@ -872,6 +872,10 @@ python3 scripts/test_target_arbitration.py --physical --http-port 8876
 日志存于 `.verify/target-arbitration-227/`。完成网页预览后再运行自动验收，
 或用 `B601_TEST_ROS_DOMAIN_ID` 选另一空闲 ROS 域。
 
+## MuJoCo 抓取技能复用试验
+
+本试验使用同级 `llm_memory` 仓库的 SQLite 技能库，在 B601 物理模型中抓取方块、圆柱和长方块。可以对比不同的姿态选择方式，并检查物体移位后的复用结果。 [操作与结果](validation/llm-memory-grasp.md)
+
 ## 文档与运行产物
 
 仓库保留本使用说明、发布记录与可复测的验收入口。设计、试验日志和历史原始回读在本地维护。
