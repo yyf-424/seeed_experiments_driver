@@ -16,7 +16,7 @@ MoveIt 2 提供标准位置轨迹规划，MuJoCo 提供动力学仿真。
 
 `seeed/frame/` 是独立构建的 ROS 2 工作区，本次接入使用 Frame 主工作区。应用通过 Frame 提交关节目标或轨迹，订阅关节和相机观测，并调用任务记忆、候选排序和判决端点。Memory 管理 SQLite，独立 Harness 提供任务拆解和试验评审。判决提供方默认通过 TCN 和时序数字复核持续评价抓取。 [构建与运行](../frame/README.md) · [任务接口](../frame/docs/task-interfaces.md) · [Harness 启动](../llm_harness/README.md#ros-2-启动)
 
-bodysense 试验使用 Frame 轨迹 Action 与原有 MIT 仲裁，回读 `/joint_states`、控制器 `ff` 及 Action 反馈。控制器仍负责实际采用的补偿、持位、归中与安全保护。静载与 J3 起动试验经现场确认后固定高刚度，保留重力补偿；使用 `dm_park.sh --mit` 核对归中并失能。 [身体反馈验收](../docs/bodysense/validation.md) · [Frame 观测和意图契约](../frame/docs/task-interfaces.md#bodysense-观测与意图)
+Bodysense 使用 Frame 轨迹 Action 与原有 MIT 仲裁，通过 `/joint_states`、控制器 `ff` 和 Action 反馈核对执行。MuJoCo 的任务夹具把负载预期换算为轨迹 `effort`，已核对抬升和搬运时实际采用的六轴任务力矩。真机已验证轨迹、动态反馈和归中失能，圆柱试验记录的任务力矩为零。 [身体反馈验收](../docs/bodysense/validation.md) · [Frame 观测和意图契约](../frame/docs/task-interfaces.md#bodysense-观测与意图)
 
 ## 演示
 
