@@ -887,7 +887,7 @@ python3 scripts/test_target_arbitration.py --physical --http-port 8876
 
 ## 许可证
 
-框架原创代码及文档以 MIT 许可证发布。见 [MIT 许可证](LICENSE)。
+框架原创代码及文档采用 [MIT 许可证](LICENSE)。Bodysense 工作树沿用此许可，各 ROS 2 包的清单也声明了 MIT 许可。
 
 - 随包提供的 Seeed B601-DM 官方 URDF 和 STL 使用上游声明的 Apache-2.0。见 [模型来源与许可](ros2_ws/src/b601_description/assets/b601_dm/README.md)。
 - 网页使用的 three.js 及其控件和加载器按 MIT 许可分发。见 [three.js 原版权声明与许可证](ros2_ws/src/b601_demos/web/vendor/THREE-LICENSE.txt)。
