@@ -135,9 +135,10 @@ class ActionTaskTrial(ObservedProgress, ContainerMotion):
                                self.current_task_state() if refreshed else {}, self.verified_outcome_ids())
 
     def refresh_planning_observation(self, waypoints):
-        evidence = self.observe(waypoints)["after"]
+        self.observe(waypoints)
         self.check_next_outcome("observe")
-        return self.planning_observation(evidence, refreshed=True)
+        # Final-outcome verification may itself capture a newer frame.
+        return self.planning_observation(refreshed=True)
 
     def plan_workflow(self, breakpoint=None, issue=None, *, force_student=False, hybrid=None):
         if hybrid is None:
@@ -334,6 +335,7 @@ class ActionTaskTrial(ObservedProgress, ContainerMotion):
                     and all(physical["conditions"].values())):
                 keep.append(action_index)
         evidence = self.evidence()
+        first_view = len(self.observation_attempts)
         if (not evidence["fused_sample_valid"]
                 or evidence.get("held_pose_reference") and evidence.get("pose_confidence_reason")):
             self.observe()
@@ -351,6 +353,12 @@ class ActionTaskTrial(ObservedProgress, ContainerMotion):
                       "current_state": self.current_task_state(),
                       "verified_outcome_ids": self.verified_outcome_ids(), "failure": cause,
                       "failed_phase_path": {key: report.get(key, []) for key in ("waypoints", "joint_waypoints")}}
+        if phase == "carry":
+            views = report["task_judgment"].get("carry_views", [])
+            breakpoint["carry_history"] = dict(
+                observations=[*views, *(self.view_receipt(a) for a in self.observation_attempts[first_view:])],
+                load_at_handoff=bool(self.sensors.grip_load_present()),
+                joint_stamp_s=self.evidence()["joint_stamp_s"])
         acceptance = self.action_acceptance[action_index]
         failed_option = acceptance.get("memory_option_id") or acceptance.get("memory_replaces")
         if report["verdict"] != "complete" and failed_option is not None:

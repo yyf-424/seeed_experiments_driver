@@ -30,6 +30,42 @@ class HeldPoseRecheckTest(unittest.TestCase):
         self.trial.evidence = Mock(side_effect=[self.before, self.after, self.after, self.after])
         self.trial.refresh_before_judgment = Mock()
 
+    def test_carry_keeps_only_paired_held_viewpoints(self):
+        self.trial.track_carry_view(dict(paired=False, held=True))
+        self.trial.track_carry_view(dict(paired=True, held=False))
+        self.sensors.remember_held_pose.assert_not_called()
+        self.trial.track_carry_view(dict(paired=True, held=True))
+        self.trial.observed_drop = True
+        self.trial.track_carry_view(dict(paired=True, held=True))
+        self.sensors.remember_held_pose.assert_called_once()
+
+    def test_carry_recovered_at_rest_does_not_move(self):
+        self.sensors.next_observation = Mock()
+        self.sensors.sample.return_value.released = False
+        self.trial.observe = Mock()
+        self.trial.recover_carry_view()
+        self.sensors.next_observation.assert_called_once_with(1.)
+        self.trial.observe.assert_not_called()
+        self.assertTrue(self.trial.view_receipt(self.trial.observation_attempts[0])["pose_available"])
+
+    def test_lost_load_cancels_the_held_view_reference(self):
+        self.sensors.next_observation = Mock(side_effect=lambda _: setattr(self.sensors, "held_pose_reference", None))
+        self.after["fused_sample_valid"] = False
+        self.trial.observe = Mock()
+        self.trial.recover_carry_view()
+        self.trial.observe.assert_not_called()
+
+    def test_visible_release_gets_fresh_observation_before_outcome_check(self):
+        self.sensors.sample.return_value.released = True
+        self.sensors.next_observation = Mock()
+        self.trial.observe = Mock(return_value=dict(result="viewpoint_motion_executed", before=self.before,
+                                                    after=self.after))
+        self.trial.evidence.side_effect = [self.before, self.before, dict(self.after, rgbd_capture_s=2.4)]
+        self.trial.recover_carry_view()
+        self.trial.observe.assert_called_once()
+        self.sensors.settle.assert_called_once()
+        self.assertEqual(self.trial.observation_attempts[-1]["result"], "carry_release_refresh")
+
     def test_missing_pose_uses_last_verified_held_view(self):
         self.trial.move_to_observation_view = Mock()
         report = self.trial.observe()
@@ -37,6 +73,8 @@ class HeldPoseRecheckTest(unittest.TestCase):
         self.assertEqual(waypoints[0]["xyz_m"], list(self.reference.tcp_xyz_m))
         self.assertIs(reference, self.reference)
         self.assertEqual(obstacles, [])
+        view = self.trial.view_receipt(report)
+        self.assertEqual(view["requested_view"]["xyz_m"], list(self.reference.tcp_xyz_m))
         self.assertTrue(report["held_pose_recheck"]["verified"])
         self.sensors.remember_held_pose.assert_called_once()
 

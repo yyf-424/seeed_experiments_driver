@@ -1,5 +1,7 @@
 # B601-DM ROS 2 实验工作区 v1.1.3
 
+[搬运补观测](scripts/b601_task_execution/container_motion.py)在容器仿真中保存采集时的持物视角。搬运结束缺测时先原地补看，按需短距回看。最终仍由原任务验收。[试验数据与短行程分析](../seeed/CARRY_RECOVERY.md)
+
 [容器仿真](scripts/b601_task_execution/container_sensors.py)区分双指松开和完全脱离。目标已受支撑且仍有开爪阻力时，可用原计划紧邻的撤爪段完成分离后重新验收。[仿真复测](../seeed/RESPONSE_REVIEW.md)
 
 [当前框架](../seeed/README.md) · [设计共识](../seeed/DESIGN.md) · [仿真复现](../seeed/VALIDATION.md)

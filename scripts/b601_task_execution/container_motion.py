@@ -200,6 +200,42 @@ class ContainerMotion:
         if self.sensors.latest.get("time_s", -1.) < motion_ended:
             self.sensors.settle(OBSERVATION_REFRESH_S)
 
+    @staticmethod
+    def view_receipt(attempt):
+        """Keep failed observation paths and successful detections distinct."""
+        after = attempt["after"]
+        result = attempt["result"]
+        return dict(result=result.get("reason") if isinstance(result, dict) else result,
+                    before_s=attempt["before"]["rgbd_capture_s"], after_s=after["rgbd_capture_s"],
+                    pose_available=bool(after["fused_sample_valid"] and not after.get("pose_confidence_reason")),
+                    requested_view=attempt.get("requested_view"),
+                    held_recheck=attempt.get("held_pose_recheck"))
+
+    def track_carry_view(self, physical):
+        # The delivered image is delayed. Its paired FK is the observation
+        # target, never the later pose at which the image arrived.
+        if physical["paired"] and physical["held"] and not getattr(self, "observed_drop", False):
+            self.sensors.remember_held_pose()
+
+    def recover_carry_view(self):
+        """Recheck at rest first, then try the last visible held viewpoint."""
+        before = self.evidence()
+        reference = self.sensors.held_pose_reference
+        self.sensors.next_observation(before["rgbd_capture_s"])
+        after = self.evidence()
+        attempt = dict(before=before, after=after, result="carry_stationary_refresh")
+        self.observation_attempts.append(attempt)
+        if (not self.view_receipt(attempt)["pose_available"] and reference is not None
+                and self.sensors.held_pose_reference is not None):
+            attempt = self.observe()
+        # The load can disappear during the view change. Reacquire at rest
+        # before handing a possible drop to the normal outcome checks.
+        if self.view_receipt(attempt)["pose_available"] and self.sensors.sample().released:
+            seen = attempt["after"]
+            self.sensors.settle(OBSERVATION_REFRESH_S)
+            self.observation_attempts.append(dict(before=seen, after=self.evidence(),
+                                                  result="carry_release_refresh"))
+
     def observe(self, waypoints=None):
         before = self.evidence()
         reference = self.sensors.held_pose_reference
@@ -225,6 +261,9 @@ class ContainerMotion:
             self.sensors.settle(OBSERVATION_REFRESH_S)
         after = self.evidence()
         attempt = {"before": before, "after": after, "result": result}
+        if isinstance(waypoints, list) and waypoints and isinstance(waypoints[-1], dict):
+            attempt["requested_view"] = {key: waypoints[-1][key] for key in ("xyz_m", "tcp_xyzw")
+                                         if key in waypoints[-1]}
         if reference is not None:
             capture = after["rgbd_capture_s"]
             previous = before["rgbd_capture_s"]
@@ -496,6 +535,7 @@ class ContainerMotion:
 
     def execute(self, step, phase, segments, initial_height, placement):
         name = phase["phase"]
+        first_view = len(self.observation_attempts) if name == "carry" else 0
         self.sensors.begin_phase(phase.get("fixture_phase", name))
         start = self.sensors.time
         if name in {"release", "retreat"}:
@@ -525,6 +565,8 @@ class ContainerMotion:
                     if latest != capture and latest is not None and latest >= start:
                         capture = latest
                         physical = self.physical_state(name)
+                        if name == "carry":
+                            self.track_carry_view(physical)
                         decision = self.judge.judge(name, physical)
                         if name == "hold" and physical["paired"] and not physical["held"]:
                             hold_lost = True
@@ -536,6 +578,9 @@ class ContainerMotion:
                 break
             self.refresh_before_judgment()
             physical = self.physical_state(name)
+            if name == "carry" and (not physical["paired"] or self.evidence().get("pose_confidence_reason")):
+                self.recover_carry_view()
+                physical = self.physical_state(name)
             if name == "hold":
                 physical["conditions"]["retained_during_hold"] = bool(
                     not hold_lost and hold_started != self.evidence()["rgbd_capture_s"] and physical["held"])
@@ -555,6 +600,8 @@ class ContainerMotion:
         error = decision.get("observation_error")
         if error is None and not physical["paired"]:
             error = {"reason": "paired_target_observation_missing"}
+        if name == "carry":
+            decision["carry_views"] = [self.view_receipt(a) for a in self.observation_attempts[first_view:]]
         last = asdict(self.sensors.sample())
         last.pop("time_s")
         return {**phase, "verdict": verdict,

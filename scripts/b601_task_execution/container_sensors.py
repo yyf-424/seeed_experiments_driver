@@ -266,11 +266,12 @@ class ContainerSensors:
                 self.render.disable_depth_rendering()
             camera = mujoco.mjv_averageCamera(*self.render.scene.camera)
             delivery = now + float(self.delay.uniform(*DELAY))
-            self.queue.append((now, delivery, rgb, depth, camera))
+            command = tuple(self.last_arm_command) if self.last_arm_command is not None else None
+            self.queue.append((now, delivery, rgb, depth, camera, command))
             self.next_camera += CAMERA_PERIOD
         arrived = now + 1.e-8
         while self.queue and self.queue[0][1] <= arrived:
-            stamp, delivery, rgb, depth, camera = self.queue.popleft()
+            stamp, delivery, rgb, depth, camera, command = self.queue.popleft()
             index = min(len(self.joints) - 1, round((stamp - self.joint_origin) / JOINT_PERIOD))
             capture = self.joints[index]
             measurement = infer_frame(rgb, depth, camera, self.goal["container"], self.kind,
@@ -278,7 +279,7 @@ class ContainerSensors:
                                       robot_boxes=self.gripper_boxes(capture["position"]))
             if measurement["object"] is not None:
                 self.observed = {
-                    **measurement, "time_s": stamp, "capture_joints": capture["position"],
+                    **measurement, "time_s": stamp, "capture_joints": capture["position"], "capture_command": command,
                     "arrival_s": now,
                 }
             elif self.observed:
@@ -406,7 +407,7 @@ class ContainerSensors:
                              Rotation.from_quat(sample.object_rotation_tcp_xyzw).as_matrix(), 0.)
         self.held_pose_reference = HeldPoseReference(
             payload, capture, tuple(xyz.tolist()), tuple(Rotation.from_matrix(tool).as_quat().tolist()),
-            tuple(self.last_arm_command),
+            self.observed.get("capture_command") or tuple(self.last_arm_command),
         )
 
     def sample(self):
