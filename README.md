@@ -1,5 +1,7 @@
 # B601-DM ROS 2 实验工作区 v1.1.3
 
+[局部 TCP 平移](ros2_ws/src/b601_demos/b601_demos/correction_step.py)接收带反馈的纠偏小步，使用局部 IK、碰撞与速度检查和既有轨迹接口。[仿真与回放](../seeed/GRASP_ENTRY.md)
+
 [原位复测](../seeed/GRASP_RETRY.md)从关节反馈计算实际 TCP 位移。仲裁采纳、TCP 到达和双指可见性分别记录。
 
 [TcpPrimitives](ros2_ws/src/b601_demos/b601_demos/tcp_primitives.py) 的 `prepare` 复用命令行入口的反馈检查与控制权申请。Frame 空爪辨识在已授权会话中通过 `execute` 下发检查过的轨迹，核对 MIT 仲裁的实际采纳编号后释放控制权。命令行的 `run` 仍自行规划。见[实机复测](../seeed/PRIMITIVE_RGBD.md)。
