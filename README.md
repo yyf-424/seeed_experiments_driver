@@ -1,8 +1,10 @@
 # B601-DM ROS 2 实验工作区 v1.1.3
 
-[v3 实机任务入口与验收](../frame/docs/v3-task-start.md)　仅底层控制检查 target 跟踪精度，任务推进看工件与实际净空。
+[当前框架](../seeed/README.md) · [设计共识](../seeed/DESIGN.md) · [仿真复现](../seeed/VALIDATION.md)
 
-**v3 工作树**　上单实测固定高刚度 MIT 重力补偿冷启动，已归中、闭空爪、七路失能。夹爪任务前馈全程为零。按[控制交接](docs/mit-handoff.md)区分历史回读、当前控制权与本次授权。 [新会话交接](../seeed/HANDOFF.md) · [12 月 16 日实机报告](../frame/docs/experiments/reports/2026-12-16-vision-live.md)
+[TcpStep](ros2_ws/src/b601_demos/b601_demos/tcp_step.py) 表达基座坐标系平移、绕 TCP 的旋转向量和夹爪开度。下层仍使用既有控制器和仲裁。容器模拟器支持根据当前状态重规划。硬件章节是设备操作背景，v4 仅做了仿真联调。
+
+## 组件接口与兼容说明
 
 这套框架用 ROS 2 Humble 和 ros2_control 驱动 B601-DM 六轴机械臂与夹爪。
 上层提供本地网页、命令行、Python `TargetClient` 和原生 ROS 2 接口。
@@ -10,11 +12,11 @@ MoveIt 2 提供标准位置轨迹规划，MuJoCo 提供动力学仿真。
 
 **控制器目前可用，增益、重力补偿和切换表现仍需细调。**
 已完成高刚度跟踪、两档重力补偿、短时低刚度保持和归中失能的基础验收。负载变化、全工作区精度和长期低刚度表现仍待系统评估。
-框架支持同帧位置、速度和任务前馈，以及逐轴重力和摩擦补偿。SDK、HTTP 网关和七轴增量脚本可用实测位置计算绝对目标。 [扩展验收](validation/target-web.md#b601_experiments-扩展验收)
+框架支持同帧位置、速度和任务前馈，以及逐轴重力和摩擦补偿。SDK、HTTP 网关和七轴增量脚本可用实测位置计算绝对目标。 [扩展验收](../../v3/B601_experiments/validation/target-web.md#b601_experiments-扩展验收)
 
 框架支持持续外部重力补偿、停更回退和手动切换。普通网页入口默认使用内置重力，外力估计由 `load_api` 启用。外部 API 一键入口同时预设外部高斯重力和夹爪负载辨识。 [启动与切换](#在上层启动时选择重力来源) · [发布记录](CHANGELOG.md)
 
-本版提供基座 TCP 平移与原地旋转、标准 MIT 定时轨迹和可配置的稳态任务积分。 [原语](#tcp-原语组合) · [定时轨迹](#mit-定时轨迹) · [任务积分](#mit-稳态任务积分) · [发布验收](validation/target-web.md#v113-发布复测)
+本版提供基座 TCP 平移与原地旋转、标准 MIT 定时轨迹和可配置的稳态任务积分。 [原语](#tcp-原语组合) · [定时轨迹](#mit-定时轨迹) · [任务积分](#mit-稳态任务积分) · [发布验收](../../v3/B601_experiments/validation/target-web.md#v113-发布复测)
 
 ## Frame 应用接入
 
@@ -33,9 +35,8 @@ MoveIt 2 提供标准位置轨迹规划，MuJoCo 提供动力学仿真。
 MoveIt 默认为实机、Mock 和 MuJoCo 加载随包安装的 Seeed B601-DM 碰撞网格。TCP 点动和轨迹规划共用这套碰撞几何。 [模型来源](ros2_ws/src/b601_description/assets/b601_dm/README.md)
 常用安全防护包括关节限位、超速、过温与反馈异常监测，以及归中确认后的整机失能。
 
-在 ROS 2 Humble 的 MoveIt 2.5.10 上，B601 启动入口自动加载 `move_group` 的退出修复。MuJoCo 和 Mock 已通过规划、执行和正常退出复测。默认带 RViz 启动时，RViz 的退出段错误作为独立已知问题跟踪。 [验收记录](validation/target-web.md#moveit-退出验收)
+在 ROS 2 Humble 的 MoveIt 2.5.10 上，B601 启动入口自动加载 `move_group` 的退出修复。MuJoCo 和 Mock 已通过规划、执行和正常退出复测。默认带 RViz 启动时，RViz 的退出段错误作为独立已知问题跟踪。 [验收记录](../../v3/B601_experiments/validation/target-web.md#moveit-退出验收)
 
-![B601-DM 框架演示](./assets/demo-preview.gif)
 
 ## 选择使用方式
 
@@ -296,11 +297,11 @@ source scripts/ros_env.sh && b601_source_workspace
 python3 scripts/mit_five_poses.py --score-hardware .verify/mit-v0.2.1-results.json
 ```
 
-历史位置回路的复测入口见 [pos_vel 流程](validation/pos-vel.md)。
+历史位置回路的复测入口见 [pos_vel 流程](../../v3/B601_experiments/validation/pos-vel.md)。
 
 ## MIT 目标仲裁与网页
 
-上层架构、MuJoCo 双场景复测、实机覆盖和复现命令见 [上层框架验收](validation/target-web.md)。
+上层架构、MuJoCo 双场景复测、实机覆盖和复现命令见 [上层框架验收](../../v3/B601_experiments/validation/target-web.md)。
 
 MIT bringup 启动 `b601_target_arbiter` 和 `b601_target_bridge`，
 根据实际加载的控制器配置建立内部路由。手动工具、分段归中、仿真与真机五姿态脚本、浏览器
@@ -312,7 +313,7 @@ MIT bringup 启动 `b601_target_arbiter` 和 `b601_target_bridge`，
 
 ### MIT 定时轨迹
 
-此接口在 `ca73e33` 接入。MuJoCo 已验证 MoveIt 规划与执行、取消和撤销后持位。实机双轴 action 成功，六轴复测因 J2 终点误差超容差返回失败，J3 沿途欠跟踪最明显。 [仿真与实机验收](validation/target-web.md#mit-定时轨迹复测)
+此接口在 `ca73e33` 接入。MuJoCo 已验证 MoveIt 规划与执行、取消和撤销后持位。实机双轴 action 成功，六轴复测因 J2 终点误差超容差返回失败，J3 沿途欠跟踪最明显。 [仿真与实机验收](../../v3/B601_experiments/validation/target-web.md#mit-定时轨迹复测)
 
 加载本工作区后运行 `ros2 launch b601_moveit_config demo.launch.py`。默认调用现有 MuJoCo 物理场景启动入口，使用场景配套的 MIT 重力补偿。MoveIt 的 Plan & Execute、点到点示例、多点轨迹和夹爪示例共用 `/b601_mit_trajectory/follow_joint_trajectory`。原生 ROS 2 和 SDK 客户端也可通过同一标准 action 提交 `JointTrajectory`。已有 `TargetClient` 点发和流式接口仍可直接使用。
 
@@ -333,7 +334,7 @@ PYTHONPATH="$PWD/../gravity_identification${PYTHONPATH:+:$PYTHONPATH}" \
   -p gravity_api:=neural_network.feedforward:GaussianFeedforward.load
 ```
 
-MoveIt 挂接时传 `start_mit_trajectory:=false` 复用该执行器，`hardware` 取现有后端。可在同一域单独启动负载节点并订阅 `/b601_load/estimates`。同一后端的 TCP 原语和定时轨迹共用控制权。 [负载节点](#不开网页时读取夹爪估计) · [联合复测](validation/target-web.md#非-web-上层与-mit-仲裁联合复测)
+MoveIt 挂接时传 `start_mit_trajectory:=false` 复用该执行器，`hardware` 取现有后端。可在同一域单独启动负载节点并订阅 `/b601_load/estimates`。同一后端的 TCP 原语和定时轨迹共用控制权。 [负载节点](#不开网页时读取夹爪估计) · [联合复测](../../v3/B601_experiments/validation/target-web.md#非-web-上层与-mit-仲裁联合复测)
 
 #### 结束轨迹会话
 
@@ -425,7 +426,7 @@ PYTHONPATH="$B601_LOAD_ROOT${PYTHONPATH:+:$PYTHONPATH}" \
   -p load_api:=b601_load_id.gripper_load_api:create_provider
 ```
 
-在另一终端加载相同环境后，订阅 `ros2 topic echo /b601_load/estimates --qos-reliability best_effort`。在 MIT 后端上，TCP CLI、SDK、原生 ROS 2、MIT 归中和 MoveIt 标准轨迹可与独立负载节点同时运行。显式选择 `pos_vel` 的 MoveIt 也可读取估计。 [MIT 联合复测](validation/target-web.md#非-web-上层与-mit-仲裁联合复测)
+在另一终端加载相同环境后，订阅 `ros2 topic echo /b601_load/estimates --qos-reliability best_effort`。在 MIT 后端上，TCP CLI、SDK、原生 ROS 2、MIT 归中和 MoveIt 标准轨迹可与独立负载节点同时运行。显式选择 `pos_vel` 的 MoveIt 也可读取估计。 [MIT 联合复测](../../v3/B601_experiments/validation/target-web.md#非-web-上层与-mit-仲裁联合复测)
 
 ##### 位置与参考系
 
@@ -463,7 +464,7 @@ ROS 2 消息 `b601_target_interfaces/msg/LoadEstimates` 用测量时间和 `head
 
 ##### 替换辨识 API
 
-通过 `load_api:=module:factory` 选择工厂，在 `PYTHONPATH` 中提供对应模块。工厂接收 `dict[str, LoadSite]`，返回对象提供 `estimate(feedback, robot_description)`。参数是 `DynamicJointState` 与后端 URDF 文本（首次收到前为 `None`），返回按位置索引的 `LoadReading(status, force_n)`。力向量使用 `base_link` 的 XYZ，单位 N，符号为施加在机械臂上的力。可选方法 `tare()` 开始空载清零并返回提示字符串。类型定义位于 `b601_demos.load_api`。框架允许各点分别报告读数。物理观察器按单一外力假设辨识候选点，多个候选点或方向无法区分时报告不确定。实机测力精度待现场核对。 [网页负载估计复测](validation/target-web.md#网页负载估计复测)
+通过 `load_api:=module:factory` 选择工厂，在 `PYTHONPATH` 中提供对应模块。工厂接收 `dict[str, LoadSite]`，返回对象提供 `estimate(feedback, robot_description)`。参数是 `DynamicJointState` 与后端 URDF 文本（首次收到前为 `None`），返回按位置索引的 `LoadReading(status, force_n)`。力向量使用 `base_link` 的 XYZ，单位 N，符号为施加在机械臂上的力。可选方法 `tare()` 开始空载清零并返回提示字符串。类型定义位于 `b601_demos.load_api`。框架允许各点分别报告读数。物理观察器按单一外力假设辨识候选点，多个候选点或方向无法区分时报告不确定。实机测力精度待现场核对。 [网页负载估计复测](../../v3/B601_experiments/validation/target-web.md#网页负载估计复测)
 
 ### MuJoCo 网页回归夹具
 
@@ -472,7 +473,7 @@ source scripts/ros_env.sh && b601_source_workspace
 python3 scripts/test_target_arbitration.py --web
 ```
 
-运行 `python3 scripts/test_target_arbitration.py` 执行隔离仲裁回归。加 `--physical` 验证物理场景两个起始姿态的归中与失能门控。详见 [复测步骤](validation/target-web.md#复测)。
+运行 `python3 scripts/test_target_arbitration.py` 执行隔离仲裁回归。加 `--physical` 验证物理场景两个起始姿态的归中与失能门控。详见 [复测步骤](../../v3/B601_experiments/validation/target-web.md#复测)。
 
 浏览器打开 [本地目标控制台](http://127.0.0.1:8765/)，可以指定网页、外部策略或其他来源名。
 指定 `web` 后，可用滑块或数值框编辑同一列表中的七个关节，点击「发送七关节目标」提交。
@@ -554,7 +555,7 @@ ros2 topic echo /b601_mit_arm/task_integral
 
 ### 实验配置 J3 Ki=38
 
-六轴手动 TCP 点动参数保存为独立 YAML。该配置保持高刚度，J3 的 Ki 为 38、积分幅值为 2.0 N·m。默认控制器的积分增益与幅值为零。 [参数片段](validation/experiments/2026-11-27-tcp-ki38.yaml) · [实机对照](validation/target-web.md#mit-任务积分与-j3-ki38-实机记录)
+六轴手动 TCP 点动参数保存为独立 YAML。该配置保持高刚度，J3 的 Ki 为 38、积分幅值为 2.0 N·m。默认控制器的积分增益与幅值为零。 [参数片段](../../v3/B601_experiments/validation/experiments/2026-11-27-tcp-ki38.yaml) · [实机对照](../../v3/B601_experiments/validation/target-web.md#mit-任务积分与-j3-ki38-实机记录)
 
 在新终端从当前检出目录加载环境，再将实验参数叠加到本次 Web 启动所用的实机 MIT 配置。
 
@@ -658,7 +659,7 @@ ros2 run b601_demos tcp_primitives --execute --gravity-source external \
   --gravity-api neural_network.feedforward:GaussianFeedforward.load forward 3 rotate_z 3
 ```
 
-省略来源选项时沿用当前生效的重力补偿。显式选择外部来源时，CLI 在控制会话内刷新重力样本，退出后按现有时效回退到内部。夹爪负载估计可在同一 ROS 域独立运行。 [负载节点](#不开网页时读取夹爪估计) · [联合复测](validation/target-web.md#非-web-上层与-mit-仲裁联合复测)
+省略来源选项时沿用当前生效的重力补偿。显式选择外部来源时，CLI 在控制会话内刷新重力样本，退出后按现有时效回退到内部。夹爪负载估计可在同一 ROS 域独立运行。 [负载节点](#不开网页时读取夹爪估计) · [联合复测](../../v3/B601_experiments/validation/target-web.md#非-web-上层与-mit-仲裁联合复测)
 
 下面的隔离回归自行启动 MoveIt 和 MuJoCo，覆盖六向平移、三轴旋转、连续参考、规划失败与网页混合点动。
 
@@ -669,7 +670,7 @@ B601_TEST_ROS_DOMAIN_ID=219 python3 scripts/test_target_arbitration.py --tcp-pri
 ```
 
 回读保存在 `.verify/target-arbitration-219/tcp-primitives.json`。
-0.1 mm 是平移命令下限。仿真和实机的误差均以关节反馈正解得到。 [仿真复测](validation/target-web.md#tcp-原语上层入口复测) · [实机复测](validation/target-web.md#tcp-平移与旋转实机复测)
+0.1 mm 是平移命令下限。仿真和实机的误差均以关节反馈正解得到。 [仿真复测](../../v3/B601_experiments/validation/target-web.md#tcp-原语上层入口复测) · [实机复测](../../v3/B601_experiments/validation/target-web.md#tcp-平移与旋转实机复测)
 
 #### TCP 原地旋转
 
@@ -699,7 +700,7 @@ CLI 回读 TCP 的 XYZ、四元数和姿态误差。工具旋转后，后续平�
 
 HTTP 客户端通过 `/api/select` 获取 `session_id` 和公开的 `session`，执行期间向 `/api/heartbeat` 发送 `session_id`。向 `POST /api/tcp_jog` 发送两种会话标识、起始 `sequence` 和原语参数。平移用 `direction` 和 `distance_mm`，旋转用 `rotate_x`、`rotate_y` 或 `rotate_z` 作为 `direction`，角度字段为 `angle_deg`。下一次使用成功响应中的 `sequence + 1`。响应包含转发编号、目标与实测 XYZ、`xyzw` 顺序的四元数及 `angular_error_deg`。完成后通过 `/api/release` 释放会话。
 
-Python ROS 2 客户端可以复用 `b601_demos.tcp_motion.TcpPlanner`。按 `primitive()` 校验原语，调用 `plan()` 得到轨迹，再由 `targets()` 生成带时间间隔的七关节采样点。`TargetClient.set_joints()` 和 `TargetClient.publish()` 均可提交这些点。原生 ROS 2 客户端按同一轨迹通过 `/b601_target_arbiter/set_target` 服务或 `/b601_target_arbiter/target` 话题提交 `TargetFrame`，并维持会话与递增序号。SDK 和 ROS 2 的仲裁入口接收关节采样点，原语名由规划层解析。 [ROS 2 接口](#ros-2-接口) · [上层验收](validation/target-web.md#tcp-原语上层入口复测)
+Python ROS 2 客户端可以复用 `b601_demos.tcp_motion.TcpPlanner`。按 `primitive()` 校验原语，调用 `plan()` 得到轨迹，再由 `targets()` 生成带时间间隔的七关节采样点。`TargetClient.set_joints()` 和 `TargetClient.publish()` 均可提交这些点。原生 ROS 2 客户端按同一轨迹通过 `/b601_target_arbiter/set_target` 服务或 `/b601_target_arbiter/target` 话题提交 `TargetFrame`，并维持会话与递增序号。SDK 和 ROS 2 的仲裁入口接收关节采样点，原语名由规划层解析。 [ROS 2 接口](#ros-2-接口) · [上层验收](../../v3/B601_experiments/validation/target-web.md#tcp-原语上层入口复测)
 
 ### 点动复测记录
 
@@ -798,7 +799,7 @@ Web、SDK、手动 CLI 和归中共用重力来源选择。默认使用内部重
 
 网页先进入预览。连接「实机」后，默认使用 Seeed 官方碰撞网格、MIT 高刚度、外部高斯重力和夹爪负载辨识。切换到 MuJoCo 时，选择「开启重力与碰撞」以启用重力补偿。 [本地控制台](http://127.0.0.1:8765/)
 
-实机需开启软硬刚度切换时，用 `./scripts/start_target_web_external.sh mit_stiffness_switching:=true`。结束时先执行「一键归中」，核对实测到位后再点 Disable。 [双 API 实机复测](validation/target-web.md#j2-正向回读边界)
+实机需开启软硬刚度切换时，用 `./scripts/start_target_web_external.sh mit_stiffness_switching:=true`。结束时先执行「一键归中」，核对实测到位后再点 Disable。 [双 API 实机复测](../../v3/B601_experiments/validation/target-web.md#j2-正向回读边界)
 
 脚本默认使用本地 ROS 域 `226`，预设 `GaussianFeedforward.load` 和新版夹爪负载 API。分开存放两个辨识项目时，可通过 `B601_GRAVITY_ROOT` 和 `B601_LOAD_ROOT` 指定路径。可传 `port:=8766` 改用其他端口。
 
@@ -895,7 +896,7 @@ python3 scripts/test_target_arbitration.py --physical --http-port 8876
 
 ## MuJoCo 抓取技能复用试验
 
-本试验使用同级 `llm_memory` 仓库的 SQLite 技能库，在 B601 物理模型中抓取方块、圆柱和长方块。可以对比不同的姿态选择方式，并检查物体移位后的复用结果。 [操作与结果](validation/llm-memory-grasp.md)
+本试验使用同级 `llm_memory` 仓库的 SQLite 技能库，在 B601 物理模型中抓取方块、圆柱和长方块。可以对比不同的姿态选择方式，并检查物体移位后的复用结果。 [操作与结果](../../v3/B601_experiments/validation/llm-memory-grasp.md)
 
 ## 文档与运行产物
 

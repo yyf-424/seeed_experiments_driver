@@ -2,7 +2,7 @@
 
 ## 未发布 · J2 归中回读余量 · 2026-11-30
 
-- MIT 归中的 J2 到位回读范围为 −0.020 至 +0.001 rad。J4 上抬阶段将余量内的正向 J2 回读按 0 rad 下发。MuJoCo 复测了正向边界归中和失能，实机 Web 复测确认外部重力、夹爪读数、六轴归中和失能。 [配置与操作](README.md#电机侧-mit-归中) · [仿真与实机记录](validation/target-web.md#j2-正向回读边界)
+- MIT 归中的 J2 到位回读范围为 −0.020 至 +0.001 rad。J4 上抬阶段将余量内的正向 J2 回读按 0 rad 下发。MuJoCo 复测了正向边界归中和失能，实机 Web 复测确认外部重力、夹爪读数、六轴归中和失能。 [配置与操作](README.md#电机侧-mit-归中) · [仿真与实机记录](../../v3/B601_experiments/validation/target-web.md#j2-正向回读边界)
 
 ## Frame 本地更新 · 2026-11-28
 
@@ -11,28 +11,28 @@
 
 ## 未发布 · MoveIt 退出修复
 
-- 为 ROS 2 Humble 的 MoveIt 2.5.10 修正 `move_group` 退出时的插件卸载和规划场景释放顺序。MuJoCo、Mock、Frame 一键启动及挂接模式通过规划执行和 MoveIt 退出回归。RViz 的独立退出段错误继续记录。 [验收记录](validation/target-web.md#moveit-退出验收)
+- 为 ROS 2 Humble 的 MoveIt 2.5.10 修正 `move_group` 退出时的插件卸载和规划场景释放顺序。MuJoCo、Mock、Frame 一键启动及挂接模式通过规划执行和 MoveIt 退出回归。RViz 的独立退出段错误继续记录。 [验收记录](../../v3/B601_experiments/validation/target-web.md#moveit-退出验收)
 
 ## v1.1.3 · 官方碰撞几何与 MIT 轨迹 · 2026-11-27
 
-- MoveIt 默认使用随包安装的 Seeed B601-DM 碰撞网格。实机标定停放位可规划小幅 TCP 轨迹。两条 TCP 和两条关节轨迹均进入 MIT 并收到反馈，3 条成功返回，内置重力的 TCP 往返在返回点超时。 [发布复测](validation/target-web.md#v113-发布复测)
+- MoveIt 默认使用随包安装的 Seeed B601-DM 碰撞网格。实机标定停放位可规划小幅 TCP 轨迹。两条 TCP 和两条关节轨迹均进入 MIT 并收到反馈，3 条成功返回，内置重力的 TCP 往返在返回点超时。 [发布复测](../../v3/B601_experiments/validation/target-web.md#v113-发布复测)
 - `ca73e33` 将 MoveIt 上层入口默认接到 MIT 的标准 `FollowJointTrajectory` action，支持手臂与夹爪同轨迹、实测反馈和取消持位。显式位置模式使用 JTC。 [启动与接口](README.md#mit-定时轨迹)
-- 实机双轴往返 action 成功。六轴往返确认各轴收到完整参考，J2 终点误差 12.97 mrad 超过 10 mrad 容差，J3 沿途峰值误差 24.98 mrad。两次均按实测归中并失能。 [实机六轴验收](validation/target-web.md#b601-dm-实机六轴往返)
-- TCP 点动支持 `base_link` 六向平移与绕 TCP 的 X/Y/Z 轴正反转。网页、CLI 和 HTTP 可组合两类原语，Python SDK 与原生 ROS 2 可共用规划结果。网页显示姿态误差，HTTP 与 JSONL 保存旋转参数和目标／实测姿态。 [用法](README.md#tcp-原语组合) · [上层验收](validation/target-web.md#tcp-原语上层入口复测) · [实机误差](validation/target-web.md#tcp-平移与旋转实机复测)
-- TCP CLI 可在获取控制权后选择内置重力或外部高斯工厂。物理 MuJoCo 在两种模式下完成 120 段非 Web TCP 原语，并复测独立夹爪估计、标准 MIT 轨迹和 13 项仲裁。 [联合验收](validation/target-web.md#非-web-上层与-mit-仲裁联合复测)
-- MIT 控制器支持逐轴稳态任务积分，诊断回读积分力矩。默认积分为零，实机六轴实验保留 J3 Ki=38 的独立配置。 [配置与启动](README.md#实验配置-j3-ki38) · [实机记录](validation/target-web.md#mit-任务积分与-j3-ki38-实机记录)
-- 新增外部 API 一键启动脚本，默认启用高斯重力补偿和夹爪负载辨识。每个 Web 会话记录操作、反馈、负载估计和补偿来源，网页托管实机时同时保存驱动反馈 CSV。 [启动与日志说明](README.md#外部-api-一键启动) · [MuJoCo 复测](validation/target-web.md#外部-api-一键启动与日志复测)
+- 实机双轴往返 action 成功。六轴往返确认各轴收到完整参考，J2 终点误差 12.97 mrad 超过 10 mrad 容差，J3 沿途峰值误差 24.98 mrad。两次均按实测归中并失能。 [实机六轴验收](../../v3/B601_experiments/validation/target-web.md#b601-dm-实机六轴往返)
+- TCP 点动支持 `base_link` 六向平移与绕 TCP 的 X/Y/Z 轴正反转。网页、CLI 和 HTTP 可组合两类原语，Python SDK 与原生 ROS 2 可共用规划结果。网页显示姿态误差，HTTP 与 JSONL 保存旋转参数和目标／实测姿态。 [用法](README.md#tcp-原语组合) · [上层验收](../../v3/B601_experiments/validation/target-web.md#tcp-原语上层入口复测) · [实机误差](../../v3/B601_experiments/validation/target-web.md#tcp-平移与旋转实机复测)
+- TCP CLI 可在获取控制权后选择内置重力或外部高斯工厂。物理 MuJoCo 在两种模式下完成 120 段非 Web TCP 原语，并复测独立夹爪估计、标准 MIT 轨迹和 13 项仲裁。 [联合验收](../../v3/B601_experiments/validation/target-web.md#非-web-上层与-mit-仲裁联合复测)
+- MIT 控制器支持逐轴稳态任务积分，诊断回读积分力矩。默认积分为零，实机六轴实验保留 J3 Ki=38 的独立配置。 [配置与启动](README.md#实验配置-j3-ki38) · [实机记录](../../v3/B601_experiments/validation/target-web.md#mit-任务积分与-j3-ki38-实机记录)
+- 新增外部 API 一键启动脚本，默认启用高斯重力补偿和夹爪负载辨识。每个 Web 会话记录操作、反馈、负载估计和补偿来源，网页托管实机时同时保存驱动反馈 CSV。 [启动与日志说明](README.md#外部-api-一键启动) · [MuJoCo 复测](../../v3/B601_experiments/validation/target-web.md#外部-api-一键启动与日志复测)
 
 ## v1.1.2 发布后补充复测 · 2026-11-27
 
-- SDK、手动 MIT 命令行、原生 ROS 2 和 MIT 归中通过外部高斯重力与独立夹爪估计的 MuJoCo 联调。补充了非 Web 启动方式、MoveIt 位置回路的接口范围和等效负载读数的解释。 [复测](validation/target-web.md#非-web-上层接口复测)
+- SDK、手动 MIT 命令行、原生 ROS 2 和 MIT 归中通过外部高斯重力与独立夹爪估计的 MuJoCo 联调。补充了非 Web 启动方式、MoveIt 位置回路的接口范围和等效负载读数的解释。 [复测](../../v3/B601_experiments/validation/target-web.md#非-web-上层接口复测)
 
 ## v1.1.2 · 持续重力补偿与夹爪负载估计 · 2026-11-27
 
 - Web、Python `TargetClient`、手动 MIT 工具和归中可显式选择外部重力 API。外部模型按实测姿态持续更新，各轴停更时回退内部，更新恢复后重新采用外部值。Web 支持手动切换并回读选择与实际来源。 [重力启动与切换](README.md#在上层启动时选择重力来源)
 - MIT 控制器通过 `use_gravity` 统一控制逐轴重力补偿。关闭时所有重力前馈为零，网页显示「已关闭」。摩擦和任务前馈仍各自独立。
 - Web 默认关闭外力估计。显式配置 `load_api` 后启动独立负载节点，默认显示夹爪力大小、方向与三维箭头。ROS 2 与 HTTP 接口支持大臂、小臂、腕部和夹爪位置。 [负载启动与接口](README.md#网页外力估计)
-- 新版夹爪 API 可与外部重力同时启用。离线复测覆盖来源切换、断流回退、重力总开关和负载面板显隐。 [复测](validation/target-web.md#v112-发布复测)
+- 新版夹爪 API 可与外部重力同时启用。离线复测覆盖来源切换、断流回退、重力总开关和负载面板显隐。 [复测](../../v3/B601_experiments/validation/target-web.md#v112-发布复测)
 
 ## v1.1.1 · 外部补偿与相对关节目标 · 2026-11-26
 
@@ -40,27 +40,27 @@
 - `send_joint_deltas.py` 接受顺序排列的七轴增量，调用网页 HTTP 接口点发并返回合成目标。
 - MIT 目标可携带按关节指定的 `gravity_ff` 和 `friction_ff`。外部值覆盖同轴内部项，显式零有效，字段缺省或过期时回退内部计算。SDK、HTTP 和 ROS 2 提供同帧入口。
 - 网页与 MIT 重力补偿启动脚本默认保持高刚度。`mit_stiffness_switching:=true` 可开启到位降档与新目标升档，网页显示本次设置及当前刚度。
-- 网页按控制器回读分别显示重力和摩擦的来源。混合时列出使用外部值的关节。 [扩展验收与数据](validation/target-web.md#b601_experiments-扩展验收)
+- 网页按控制器回读分别显示重力和摩擦的来源。混合时列出使用外部值的关节。 [扩展验收与数据](../../v3/B601_experiments/validation/target-web.md#b601_experiments-扩展验收)
 - 归中说明补齐 `mit_impedance` 的 `--mit` 参数、同 ROS 域要求和网页托管停机流程。 [归中说明](README.md#电机侧-mit-归中)
 
 ## v1.1.0 · MIT 目标任务前馈 · 2026-11-26
 
 - 网页、HTTP、命令行、Python SDK 和原生 ROS 2 支持同帧下发七关节位置、速度和任务前馈。原生 ROS 2 使用 `JointState.effort` 承载 `tff`，手臂单位为 N·m，夹爪为 N。
 - 兼容只发位置的客户端。省略 `tff` 时该帧任务前馈取零，非零任务前馈默认在最后一帧目标采纳后 0.5 秒归零。原 `~/task_torque` 的输入迁移到整机目标帧。
-- 默认 MuJoCo 通过 10 组、物理场景通过 5 组验证。网页通过只发位置、同帧发令、两路采纳、归中、Disable 和预览恢复。固定位置和零速度目标时，J1 输入 ±0.8 N·m 产生 ±0.00696 rad 位移，省略后回位。 [发布验收](validation/target-web.md#v110-mujoco-验收结果)
+- 默认 MuJoCo 通过 10 组、物理场景通过 5 组验证。网页通过只发位置、同帧发令、两路采纳、归中、Disable 和预览恢复。固定位置和零速度目标时，J1 输入 ±0.8 N·m 产生 ±0.00696 rad 位移，省略后回位。 [发布验收](../../v3/B601_experiments/validation/target-web.md#v110-mujoco-验收结果)
 
 ## v1.0.1 · MuJoCo 物理场景与 MIT 参数更新 · 2026-11-26
 
 - MuJoCo「开启重力与碰撞」使用独立的高刚度 MIT 控制配置，按仿真模型计算重力前馈。`link1`、`link3` 和 `link5` 使用随包 Seeed 碰撞 STL 的凸包，原标定归中位可通过一键归中和 Disable。默认无重力、无碰撞场景沿用原模型。
 - 实机 MIT 重力补偿档的到位误差下限调整为 J3 `0.03 rad`、J4 和 J5 `0.02 rad`。
 - 统一夹爪输出上限的配置单位为电机侧 `N·m`，沿用已验收的 `10 N·m` 上限与 `6.0/1.2` 增益。
-- MuJoCo 两种场景各通过七组上层仲裁检查。网页、命令行、`TargetClient` 和原生 ROS 2 接口完成端到端发令。Chromium 验证 TCP 拖动、页面离开后持位和重新取得会话。MoveIt 在独立的 MuJoCo 位置回路中完成规划和执行。复跑结果与已知边界见 [v1.0.1 上层验收](validation/target-web.md)。
+- MuJoCo 两种场景各通过七组上层仲裁检查。网页、命令行、`TargetClient` 和原生 ROS 2 接口完成端到端发令。Chromium 验证 TCP 拖动、页面离开后持位和重新取得会话。MoveIt 在独立的 MuJoCo 位置回路中完成规划和执行。复跑结果与已知边界见 [v1.0.1 上层验收](../../v3/B601_experiments/validation/target-web.md)。
 
 ## v1.0.0 · B601 ROS 2 框架发布 · 2026-11-26
 
 - 补齐公开安装清单、首次运行流程和实机串口配置。框架使用 MIT 许可，随附模型与网页库保留其许可证。
 
-- 按操作者提供的实机验收情况，登记网页发令、`manual` 命令行、外部 `TargetClient`、原生 ROS 2、整机控制权交接及网页归中失能。复测范围见 [上层框架验收](validation/target-web.md)。
+- 按操作者提供的实机验收情况，登记网页发令、`manual` 命令行、外部 `TargetClient`、原生 ROS 2、整机控制权交接及网页归中失能。复测范围见 [上层框架验收](../../v3/B601_experiments/validation/target-web.md)。
 
 - 统一构建、网页和操作脚本的环境加载。项目资源由当前检出和 ROS 包索引发现，支持在不同目录独立构建。网页与碰撞复测默认使用随包安装的 B601-DM 官方模型，支持显式覆盖。
 - 发布使用说明、验收入口和十个 ROS 包的 `1.0.0` 版本。日志、历史原始回读和设计文档保留在本地。控制器已可用，参数仍处于基础整定阶段。
@@ -72,7 +72,7 @@
 - [网页启动脚本](scripts/start_target_web.sh) 独立发布默认姿态模型。控制台支持 TCP 位置拖动、目标草稿和运行时模型切换。重复启动复用已有控制台。
 - 网页可手动连接运行后端。归中完成后以六轴实测和整机回执确认 Disable 条件，再停用后端并恢复预览。MuJoCo 可选择联动开启重力和碰撞。
 - 夹爪两指在常规档和低刚度档的实测超速急停阈值均为 `0.25 m/s`，警告线为 `0.20 m/s`，命令速度上限为 `0.05 m/s`。
-- [上层框架、验证结果与复测入口](validation/target-web.md)。
+- [上层框架、验证结果与复测入口](../../v3/B601_experiments/validation/target-web.md)。
 - [重力补偿快速启动脚本](scripts/start_mit_gravity.sh) 集中设置 ROS 域、后端、控制模式、重力补偿、使能、安全节点和 RViz。
 
 ## v0.3.0 · 关节端 MIT 变刚度

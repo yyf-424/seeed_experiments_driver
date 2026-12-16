@@ -139,7 +139,9 @@ class ActionTaskTrial(ObservedProgress, ContainerMotion):
         self.check_next_outcome("observe")
         return self.planning_observation(evidence, refreshed=True)
 
-    def plan_workflow(self, breakpoint=None, issue=None, *, force_student=False, hybrid=False):
+    def plan_workflow(self, breakpoint=None, issue=None, *, force_student=False, hybrid=None):
+        if hybrid is None:
+            hybrid = self.hybrid_start and not force_student and not self.restoring_task()
         options = self.workflow_options if not force_student else lambda breakpoint: {"advisory_entry": self.advisory_entry}
         return self.planning.plan(self.outcomes, current=self.planning_observation, refresh=self.refresh_planning_observation,
             container=self.goal["container"], breakpoint=breakpoint, issue=issue, options=options,

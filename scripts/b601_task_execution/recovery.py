@@ -23,6 +23,7 @@ class PhysicalRecoveryTrial(ActionTaskTrial):
         self.current_assessment = None
         self.current_assessment_attempted = False
         self.assess_before_initial = False
+        self.restore_initial = getattr(options, "restore_initial", False)
         self.restoring = False
         self.initial_scene = None
 
@@ -97,7 +98,7 @@ class PhysicalRecoveryTrial(ActionTaskTrial):
             self.plan_workflow(self.remaining_breakpoint()),
             assess_initial=self.assess_initial,
             restore_payload=lambda receipt: self.return_payload(original_z, receipt),
-            run_plan=run_plan,
+            run_plan=run_plan, restore_initial=self.restore_initial,
         )
         accepted = recovery.finish(self.planning)
         if not accepted and self.offline_mode:

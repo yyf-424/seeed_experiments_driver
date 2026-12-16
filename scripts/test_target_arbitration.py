@@ -1008,7 +1008,8 @@ def main():
     if not domain.isdecimal() or not 0 <= int(domain) < 233:
         raise SystemExit("B601_TEST_ROS_DOMAIN_ID must be a ROS domain number.")
     os.environ["ROS_DOMAIN_ID"] = domain
-    output = Path(__file__).resolve().parent.parent / ".verify" / f"target-arbitration-{domain}"
+    base = Path(os.environ.get("B601_TEST_OUTPUT", Path(__file__).resolve().parent.parent / ".verify"))
+    output = base / f"target-arbitration-{domain}"
     output.mkdir(parents=True, exist_ok=True)
     os.environ["ROS_LOG_DIR"] = str(output / "roslog")
     rclpy.init()
