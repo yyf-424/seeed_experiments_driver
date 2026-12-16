@@ -1,0 +1,24 @@
+{
+  "frame": "rectified_left_optical",
+  "resolution": [960, 600],
+  "K": [
+    [359.10031097365015, 0.0, 472.73399353027344],
+    [0.0, 359.10031097365015, 302.1172065734863],
+    [0.0, 0.0, 1.0]
+  ],
+  "calibration_sha256": "1e8fbb81fbb93c5add36ae0cfbfd0a803c06e74b57b67aa7047690079a88f29e",
+  "base_to_optical_rotation": [
+    [-0.6120078057736704, 0.7906424022335, -0.01819443493318401],
+    [0.35798907378089195, 0.2564456352128384, -0.8978192798296228],
+    [-0.7051881087522656, -0.5559858163395214, -0.439988071774314]
+  ],
+  "base_to_optical_translation_m": [-0.17351690594396596, 0.05745050285733721, 0.7581034021734587],
+  "extrinsics_kind": "offline_teaching_rotation_and_parked_arm_depth_registration",
+  "depth_registration_score_mm": 11.024058381118786,
+  "sources_from_workspace_root": {
+    "intrinsics": "frame/worktrees/rapid-visual-judge/.verify/cylinder-live-20261201-0v0C83/camera.json",
+    "rotation": "frame/worktrees/rapid-visual-judge/.verify/real-direction-20261130-OpiIxg/capture-dvxEfI/directions.json",
+    "translation": "frame/worktrees/rapid-visual-judge/.verify/harness-cylinder-live-uo3UXi/rough-localization.json",
+    "same_mount_reference_image": "frame/worktrees/visual-feedback/.verify/cylinder-side-full-cycle-live/preclose-20/1-left.png"
+  }
+}

@@ -1,0 +1,9 @@
+<library path="b601_mit_controller">
+  <class name="b601_mit_controller/B601MitController"
+         type="b601_mit_controller::B601MitController"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>
+      生成电机侧 MIT 命令：位置、速度、Kp、Kd 和重力／摩擦／任务力矩前馈。
+    </description>
+  </class>
+</library>

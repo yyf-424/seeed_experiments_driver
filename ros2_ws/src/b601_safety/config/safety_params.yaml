@@ -1,0 +1,111 @@
+# ============================================================================
+# ⚠ 本文件由 scripts/sync_config.py 自动生成，请勿手工编辑。
+#    要改参数请改：ros2_ws/src/b601_description/config/b601_project.yaml
+#    改完执行：  ./scripts/sync_config.py
+# ============================================================================
+# 安全监控节点参数。两档共用实测外扩位置边界，速度上限按档位选择。
+# 想永久调整阈值请改 b601_project.yaml，不要手改本文件。
+b601_safety_monitor:
+  ros__parameters:
+    joint_names:
+    - joint1
+    - joint2
+    - joint3
+    - joint4
+    - joint5
+    - joint6
+    - finger_left
+    - finger_right
+    pos_min:
+    - -2.8581106185913088
+    - -3.607499837875366
+    - -4.12289252281189
+    - -1.7521934986114502
+    - -0.8568325519561767
+    - -3.554475021362305
+    - -0.0029264895915985106
+    - -0.0613303964138031
+    pos_max:
+    - 2.8886281967163088
+    - 0.17078661918640137
+    - 0.20132365226745605
+    - 2.466696786880493
+    - 1.9261084079742432
+    - 3.5472270965576174
+    - 0.0613303964138031
+    - 0.0029264895915985106
+    vel_max:
+    - 6.0
+    - 6.0
+    - 6.0
+    - 6.0
+    - 6.0
+    - 6.0
+    - 0.25
+    - 0.25
+    startup_pose:
+    - 0.0
+    - -0.3
+    - -0.6
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    warn_pos_margin:
+    - 0.12
+    - 0.12
+    - 0.12
+    - 0.12
+    - 0.12
+    - 0.12
+    - 0.005
+    - 0.005
+    warn_near_limit:
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - false
+    - false
+    warn_pose_deviation_joint:
+    - true
+    - true
+    - true
+    - true
+    - true
+    - true
+    - false
+    - false
+    evaluate_rate_hz: 100.0
+    publish_rate_hz: 20.0
+    feedback_timeout_sec: 0.3
+    estop_on_feedback_timeout: false
+    startup_grace_sec: 3.0
+    warn_vel_ratio: 0.8
+    warn_on_pose_deviation: true
+    warn_pose_threshold: 0.35
+    joint_states_topic: /joint_states
+    joint_state_depth: 10
+    minimum_evaluate_rate_hz: 1.0
+    minimum_publish_rate_hz: 0.5
+    status_topic: /b601_safety/status
+    clear_service: /b601_safety/clear_estop
+    deactivate_controllers:
+    - '*'
+    deactivate_hardware: true
+    hardware_component: b601
+    service_timeout_sec: 2.0
+    service_discovery_timeout_sec: 0.5
+    latch: true
+    low_vel_max:
+    - 10.0
+    - 10.0
+    - 10.0
+    - 10.0
+    - 10.0
+    - 10.0
+    - 0.25
+    - 0.25

@@ -1,0 +1,68 @@
+# ============================================================================
+# ⚠ 本文件由 scripts/sync_config.py 自动生成，请勿手工编辑。
+#    要改参数请改：ros2_ws/src/b601_description/config/b601_project.yaml
+#    改完执行：  ./scripts/sync_config.py
+# ============================================================================
+dm_hardware:
+  transport: serial
+  device: /dev/ttyACM0
+  baudrate: 921600
+  motor_ids:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  direction:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - -1.0
+  zero_offset:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  command_mode: pos_vel
+  kp:
+  - 120.0
+  - 120.0
+  - 120.0
+  - 18.0
+  - 18.0
+  - 18.0
+  - 8.0
+  kd:
+  - 8.0
+  - 8.0
+  - 8.0
+  - 2.0
+  - 2.0
+  - 2.0
+  - 1.0
+  motor_torque_limit_nm:
+  - 24.0
+  - 24.0
+  - 24.0
+  - 10.0
+  - 10.0
+  - 10.0
+  - 10.0
+  enable_on_activate: false
+  watchdog_timeout: 0.5
+  max_velocity:
+  - 6.0
+  - 6.0
+  - 6.0
+  - 6.0
+  - 6.0
+  - 6.0
+  - 0.05

@@ -1,0 +1,5 @@
+# Operator revocation of the exact session shown in status.
+string session
+---
+bool accepted
+string message
