@@ -1,8 +1,4 @@
-"""Lower-layer TCP displacement primitive, seeded from paired joints.
-
-Use local collision-aware IK and the existing trajectory transport. Never ask
-for a route, change orientation, resubmit a partial path, or command a jaw.
-"""
+"""Local TCP increment in base_link about the measured TCP, with fixed opening."""
 from copy import deepcopy
 from math import ceil
 
@@ -10,15 +6,22 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 from moveit_msgs.srv import GetStateValidity
 
+from .tcp_step import TcpStep
 from .tcp_motion import Segment, xyz, orientation
 from .trajectory_utils import check_limits, make_trajectory
 
 
-def checked_translation(step, start, planner, validity, call, *, fk, speed, margin, floor_z,
-                        vertical=False, sweep=None):
-    delta = np.asarray(step.xyz_m, float)
-    length = np.linalg.norm(delta)
-    if (not np.isfinite(length) or not length or any(step.rotvec_rad) or step.aperture_m is not None):
+def checked_step(step, start, planner, validity, call, *, fk, speed, margin, floor_z,
+                 vertical=False, sweep=None, reach=0.):
+    delta, turn = np.asarray(step.xyz_m, float), np.asarray(step.rotvec_rad, float)
+    if (delta.shape != (3,) or turn.shape != (3,) or not np.isfinite([delta, turn]).all()
+            or step.aperture_m is not None):
+        raise ValueError("invalid_tcp_step")
+    length, angle = np.linalg.norm(delta), np.linalg.norm(turn)
+    if angle and (not sweep or not np.isfinite(reach) or reach <= 0):
+        raise ValueError("missing_tool_sweep")
+    travel = max(length, angle*reach)
+    if not travel:
         raise ValueError("invalid_translation")
     origin = planner.fk_pose(start)
     base = np.asarray(xyz(origin))
@@ -26,16 +29,19 @@ def checked_translation(step, start, planner, validity, call, *, fk, speed, marg
     grip = start[planner.gripper]
     current, previous = dict(start), base
     rows, times, path = [[current[j] for j in planner.joints]], [0.], [(base, axes, 2*grip)]
-    # Use the same 4 mm spatial sampling as in-place Cartesian motion.
-    samples = ceil(length/.004)
+    # Sample the translation and the arc at the tool's outer radius.
+    samples = ceil(travel/.004)
     for index in range(1, samples+1):
-        target = base + delta * (index/samples)
+        fraction = index/samples
+        target = base + delta*fraction
+        target_axes = Rotation.from_rotvec(turn*fraction).as_matrix() @ axes
         goal = deepcopy(origin)
         goal.position.x, goal.position.y, goal.position.z = map(float, target)
+        quat = goal.orientation
+        quat.x, quat.y, quat.z, quat.w = map(float, Rotation.from_matrix(target_axes).as_quat())
         segment = Segment("judge", 0., goal, planner.short_path(planner.robot_state(current), goal, current, index))
         delay, end = next(planner.targets(segment, grip))
         end[planner.gripper] = grip
-        # Check intermediate joint interpolation too, including the actual tool envelope.
         for fraction in (.5, 1.):
             q = {j: current[j]+fraction*(end[j]-current[j]) for j in planner.joints}
             q[planner.mimic] = -grip
@@ -52,11 +58,25 @@ def checked_translation(step, start, planner, validity, call, *, fk, speed, marg
                 raise ValueError("nonvertical_path")
             path.append((position, wrist, 2*grip))
         displacement = position-previous
-        if displacement @ delta <= 0 or np.linalg.norm(position-target) > margin:
+        if (length and displacement @ delta <= 0) or np.linalg.norm(position-target) > margin:
             raise ValueError("unverified_primitive_response")
+        if angle:
+            rotation_error = Rotation.from_matrix(target_axes @ wrist.T).magnitude()
+            increment = Rotation.from_matrix(wrist @ path[-3][1].T).as_rotvec()
+            if rotation_error*reach > margin or increment @ turn <= 0:
+                raise ValueError("unverified_wrist_response")
         rows.append([end[j] for j in planner.joints])
-        times.append(times[-1]+max(delay, np.linalg.norm(displacement)/speed, length/samples/speed))
+        times.append(times[-1]+max(delay, np.linalg.norm(displacement)/speed, travel/samples/speed))
         current, previous = end, position
     if sweep:
         sweep(path)
-    return make_trajectory(planner.joints, rows, times), previous-base
+    actual = TcpStep.between(path[0], path[-1])
+    return make_trajectory(planner.joints, rows, times), actual
+
+
+def checked_translation(step, *args, **kwargs):
+    """Keep the translation-only interface for existing callers."""
+    if any(step.rotvec_rad):
+        raise ValueError("invalid_translation")
+    trajectory, actual = checked_step(step, *args, **kwargs)
+    return trajectory, np.asarray(actual.xyz_m)

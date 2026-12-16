@@ -1,5 +1,7 @@
 # B601-DM ROS 2 实验工作区 v1.1.3
 
+[六自由度纠偏](../seeed/SPATIAL_CORRECTION.md)通过 correction_step.checked_step 处理基座系平移和绕当前 TCP 的旋转，按工具半径采样，夹爪保持开度。
+
 [局部 TCP 平移](ros2_ws/src/b601_demos/b601_demos/correction_step.py)接收带反馈的纠偏小步，使用局部 IK、碰撞与速度检查和既有轨迹接口。[仿真与回放](../seeed/GRASP_ENTRY.md)
 
 [原位复测](../seeed/GRASP_RETRY.md)从关节反馈计算实际 TCP 位移。仲裁采纳、TCP 到达和双指可见性分别记录。
