@@ -1,12 +1,14 @@
 # B601-DM ROS 2 实验工作区 v1.1.3
 
+[TcpPrimitives](ros2_ws/src/b601_demos/b601_demos/tcp_primitives.py) 的 `prepare` 复用命令行入口的反馈检查与控制权申请。Frame 空爪辨识在已授权会话中通过 `execute` 下发检查过的轨迹，核对 MIT 仲裁的实际采纳编号后释放控制权。命令行的 `run` 仍自行规划。见[实机复测](../seeed/PRIMITIVE_RGBD.md)。
+
 [搬运补观测](scripts/b601_task_execution/container_motion.py)在容器仿真中保存采集时的持物视角。搬运结束缺测时先原地补看，按需短距回看。最终仍由原任务验收。[试验数据与短行程分析](../seeed/CARRY_RECOVERY.md)
 
 [容器仿真](scripts/b601_task_execution/container_sensors.py)区分双指松开和完全脱离。目标已受支撑且仍有开爪阻力时，可用原计划紧邻的撤爪段完成分离后重新验收。[仿真复测](../seeed/RESPONSE_REVIEW.md)
 
 [当前框架](../seeed/README.md) · [设计共识](../seeed/DESIGN.md) · [仿真复现](../seeed/VALIDATION.md)
 
-[TcpStep](ros2_ws/src/b601_demos/b601_demos/tcp_step.py) 表达基座坐标系平移、绕 TCP 的旋转向量和夹爪开度。下层仍使用既有控制器和仲裁。容器模拟器支持根据当前状态重规划。硬件章节是设备操作背景，v4 仅做了仿真联调。
+[TcpStep](ros2_ws/src/b601_demos/b601_demos/tcp_step.py) 表达基座坐标系平移、绕 TCP 的旋转向量和夹爪开度。下层仍使用既有控制器和仲裁。容器模拟器支持根据当前状态重规划。硬件章节提供设备操作背景。
 
 ## 组件接口与兼容说明
 

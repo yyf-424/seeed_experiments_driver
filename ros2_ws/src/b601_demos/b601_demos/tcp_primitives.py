@@ -94,7 +94,8 @@ class TcpPrimitives(Node):
         self.check_execution()
         return dispatch, self.planner.fk_pose(self.sample())
 
-    def run(self, primitives, execute, *, gravity_source=None, gravity_api=None):
+    def prepare(self, execute, *, gravity_source=None, gravity_api=None):
+        """Resolve feedback and take authority for an already previewed primitive or a CLI plan."""
         if execute and gravity_source:
             # Import the model before taking the short motion lease. The source
             # changes only after this client obtains control.
@@ -131,6 +132,9 @@ class TcpPrimitives(Node):
 
                 self.wait_until(gravity_ready, self.service_timeout,
                                 f"未确认重力补偿来源 {gravity_source}", executing=True)
+
+    def run(self, primitives, execute, *, gravity_source=None, gravity_api=None):
+        self.prepare(execute, gravity_source=gravity_source, gravity_api=gravity_api)
         initial = self.sample()
         origin, segments = self.planner.plan(primitives, initial)
         report(event="start", frame=BASE, tcp=TCP, measured_xyz_mm=[value * 1000 for value in xyz(origin)],
