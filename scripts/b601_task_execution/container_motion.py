@@ -501,8 +501,15 @@ class ContainerMotion:
         if name in {"release", "retreat"}:
             self.dispatch(name, segments)
             self.refresh_before_judgment()
+            resistance = self.sensors.opening_resistance()
+            if resistance:
+                self.sensors.next_observation(self.evidence()["rgbd_capture_s"])
             physical = self.physical_state(name)
             decision = self.judge.judge(name, physical)
+            if resistance:
+                decision["opening_recheck"] = resistance
+                if self.sensors.opening_resistance():
+                    decision["observation_error"] = self.sensors.opening_resistance()
         else:
             # Re-evaluate at each newly delivered RGB-D frame. A successful physical handoff
             # stops the intermediate motion even if the route's final waypoint has not been reached.

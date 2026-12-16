@@ -15,6 +15,7 @@ from .container_task_acceptance import capture_snapshot
 from b601_execution_types import HeldObject
 from judge.phase_acceptance import PhaseSample
 from judge.phase_acceptance.phase_policy import thumbnail
+from judge.task_progress.contact_response import LOAD_N, TRAVEL_M, resisted_opening
 from judge.task_progress.pose_review import review_gripper_overlap
 from llm_harness.cartesian_planning.container_scene import geometry_for, in_opening, physics_for, vector
 from llm_memory_grasp_sim import OBJECTS, OPEN
@@ -141,6 +142,8 @@ class HeldPoseReference:
 
 
 class ContainerSensors:
+    contact_review = True
+
     def __init__(self, library, goal, seed, *, camera_profile=DEFAULT_CAMERA):
         self.goal, self.kind = goal, next(iter(goal["initial_objects"]))
         profile = CAMERA_PROFILES[camera_profile]
@@ -376,10 +379,19 @@ class ContainerSensors:
         sim = self.projection
         return sim.data.geom_xpos[list(sim.fingers)].mean(axis=0)
 
+    def opening_resistance(self):
+        joint = self.joints[-1]
+        if not self.contact_review or not resisted_opening(
+                self.last_grip_command, joint["position"][6], joint["effort"][6], OPEN):
+            return None
+        return dict(reason="opening_resisted", stamp_s=joint["time_s"],
+                    command_m=self.last_grip_command, position_m=joint["position"][6],
+                    effort_n=joint["effort"][6])
+
     def grip_load_present(self):
         joint = self.joints[-1]
-        return (.004 < joint["position"][6] < OPEN - .002
-                and self.last_grip_command < .004 and abs(joint["effort"][6]) > .40)
+        return (.004 < joint["position"][6] < OPEN - TRAVEL_M
+                and self.last_grip_command < .004 and abs(joint["effort"][6]) > LOAD_N)
 
     def remember_held_pose(self):
         capture = self.latest.get("time_s")
@@ -419,9 +431,10 @@ class ContainerSensors:
         floor = tray["floor_m"] if tray and tray["upright"] and in_opening(center[:2], tray["xy"], tray["inner_half_xy_m"]) else 0.
         supported = bool(center[2] <= OBJECTS[self.kind].size[-1] + floor + .004)
         object_rotation = Rotation.from_euler("z", yaw, degrees=True).as_matrix()
+        resisted = self.opening_resistance() is not None
         return PhaseSample(joint["time_s"], tuple(xyz), tuple(Rotation.from_matrix(rotation).as_quat()),
-                           tuple(center), yaw, tuple(offset), held, not held, supported,
-                           ("left", "right") if held else (), aperture,
+                           tuple(center), yaw, tuple(offset), held, not held and not resisted, supported,
+                           ("left", "right") if held else None if resisted else (), aperture,
                            tuple(Rotation.from_matrix(rotation.T @ object_rotation).as_quat()))
 
     def scene(self):

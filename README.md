@@ -1,5 +1,7 @@
 # B601-DM ROS 2 实验工作区 v1.1.3
 
+[容器仿真](scripts/b601_task_execution/container_sensors.py)区分双指松开和完全脱离。目标已受支撑且仍有开爪阻力时，可用原计划紧邻的撤爪段完成分离后重新验收。[仿真复测](../seeed/RESPONSE_REVIEW.md)
+
 [当前框架](../seeed/README.md) · [设计共识](../seeed/DESIGN.md) · [仿真复现](../seeed/VALIDATION.md)
 
 [TcpStep](ros2_ws/src/b601_demos/b601_demos/tcp_step.py) 表达基座坐标系平移、绕 TCP 的旋转向量和夹爪开度。下层仍使用既有控制器和仲裁。容器模拟器支持根据当前状态重规划。硬件章节是设备操作背景，v4 仅做了仿真联调。

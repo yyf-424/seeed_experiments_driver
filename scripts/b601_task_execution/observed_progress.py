@@ -276,6 +276,18 @@ class ObservedProgress:
         else:
             self.phase_snapshots.append((report["outcome_audit"], stage, snapshot, required))
         if reached is None:
+            # A resisted opening does not certify placement. If the task already
+            # supplied a withdrawal, use it for local separation and recheck the
+            # same outstanding outcome. Otherwise follow normal segment recovery.
+            if (phase == "release" and (report.get("execution_error") or {}).get("reason") == "opening_resisted"
+                    and phase_index+1 < len(phases) and phases[phase_index+1]["phase"] == "retreat"):
+                physical = report["checks"][0]["physical_evidence"]
+                conditions = physical["conditions"]
+                if (physical["paired"] and not physical["held"] and physical["supported"]
+                        and conditions.get("in_destination_region") and conditions.get("supported_at_destination")
+                        and conditions.get("facing_requested_axis", True)):
+                    report["task_resolution"] = dict(decision="local_correction", source="planned_retreat")
+                    return "advance", None
             if (report["verdict"] == "complete" and self.index == len(self.steps) - 1
                     and phase_index == len(phases) - 1):
                 report["task_outcome_unverified"] = True

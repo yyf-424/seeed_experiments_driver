@@ -48,6 +48,23 @@ class ProgressTest(TestCase):
             self.assertIsNone(trial.check_next_outcome())
             self.assertFalse(trial.observed_acceptance())
 
+    def test_resisted_release_does_not_certify_placement(self):
+        for retreat, supported, paired, held, correct in (
+                (True, True, True, False, True), (False, True, True, False, False),
+                (True, False, True, False, False), (True, True, False, False, False),
+                (True, True, True, True, False)):
+            trial = Trial(False, [(1., False)])
+            trial.outcomes[0].update(kind="placed", target={"xy": [0., 0.]})
+            phases = [{"phase": "release"}] + ([{"phase": "retreat"}] if retreat else [])
+            physical = dict(paired=paired, held=held, supported=supported,
+                            conditions=dict(in_destination_region=True, supported_at_destination=supported))
+            report = dict(verdict="failed", execution_error=dict(reason="opening_resisted"),
+                          checks=[dict(physical_evidence=physical)])
+            decision = trial.after_phase(phases, 0, report)
+            self.assertEqual(decision, ("advance", None) if correct else None)
+            self.assertFalse(trial.completed_outcomes)
+            self.assertFalse(report["outcome_audit"]["advanced"])
+
     def test_hold_and_retreat(self):
         trial = Trial(True, [(1., True), (1.2, True)])
         trial.outcomes[0]["completion_phase"] = "hold"
