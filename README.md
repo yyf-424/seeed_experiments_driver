@@ -1,5 +1,7 @@
 # B601-DM ROS 2 实验工作区 v1.1.3
 
+[原位复测](../seeed/GRASP_RETRY.md)从关节反馈计算实际 TCP 位移。仲裁采纳、TCP 到达和双指可见性分别记录。
+
 [TcpPrimitives](ros2_ws/src/b601_demos/b601_demos/tcp_primitives.py) 的 `prepare` 复用命令行入口的反馈检查与控制权申请。Frame 空爪辨识在已授权会话中通过 `execute` 下发检查过的轨迹，核对 MIT 仲裁的实际采纳编号后释放控制权。命令行的 `run` 仍自行规划。见[实机复测](../seeed/PRIMITIVE_RGBD.md)。
 
 [搬运补观测](scripts/b601_task_execution/container_motion.py)在容器仿真中保存采集时的持物视角。搬运结束缺测时先原地补看，按需短距回看。最终仍由原任务验收。[试验数据与短行程分析](../seeed/CARRY_RECOVERY.md)
